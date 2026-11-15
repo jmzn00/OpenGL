@@ -4,6 +4,8 @@
 #include <eng/renderer/vertex_layout.h>
 #include <iostream>
 #include <string>
+#include <glm.hpp>
+
 namespace eng
 {
 	class Mesh
@@ -33,6 +35,25 @@ namespace eng
 				glEnableVertexAttribArray(element.index);
 			}
 
+			m_IVBO = 0;
+			glGenBuffers(1, &m_IVBO);
+			glBindBuffer(GL_ARRAY_BUFFER, m_IVBO);
+			for (GLuint column = 0; column < 4; ++column)
+			{
+				GLuint location = 3 + column;
+
+				glEnableVertexAttribArray(location);
+				glVertexAttribPointer(
+					location,
+					4,
+					GL_FLOAT,
+					GL_FALSE,
+					sizeof(glm::mat4),
+					reinterpret_cast<void*>(sizeof(glm::vec4) * column));
+
+				glVertexAttribDivisor(location, 1);
+			}
+
 			m_EBO = 0;
 			glGenBuffers(1, &m_EBO);
 			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_EBO);
@@ -52,6 +73,7 @@ namespace eng
 			glDeleteVertexArrays(1, &m_VAO);
 			glDeleteBuffers(1, &m_VBO);
 			glDeleteBuffers(1, &m_EBO);
+			glDeleteBuffers(1, &m_IVBO);
 		}
 		Mesh(const Mesh&) = delete;
 		Mesh& operator=(const Mesh&) = delete;
@@ -78,11 +100,31 @@ namespace eng
 		{
 			return m_key;
 		}
+		void UploadInstances(const std::vector<glm::mat4>& transforms)
+		{
+			glBindBuffer(GL_ARRAY_BUFFER, m_IVBO);
+			glBufferData(
+				GL_ARRAY_BUFFER,
+				transforms.size() * sizeof(glm::mat4),
+				transforms.data(),
+				GL_DYNAMIC_DRAW);
+			glBindBuffer(GL_ARRAY_BUFFER, 0);
+		}
+		void DrawInstanced(GLsizei instanceCount) const
+		{
+			glDrawElementsInstanced(
+				m_primitiveMode,
+				static_cast<GLsizei>(m_indexCount),
+				GL_UNSIGNED_INT,
+				nullptr,
+				instanceCount);
+		}
 	private:
 		VertexLayout m_vertexLayout;
 		GLuint m_VBO{ 0 };
 		GLuint m_EBO{ 0 };	
 		GLuint m_VAO{ 0 };	
+		GLuint m_IVBO{ 0 };
 
 		size_t m_vertexCount{ 0 };
 		size_t m_indexCount{ 0 };

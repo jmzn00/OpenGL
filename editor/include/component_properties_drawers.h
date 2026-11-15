@@ -24,7 +24,7 @@ namespace eng
 		void DrawModel(ModelComponent& component)
 		{
 			auto& assets = AssetManager::Get();
-			auto& models = assets.Models();
+			auto& models = assets.Models().Assets();
 
 			const char* preview = component.model
 				? component.model->GetKey().c_str()
@@ -38,7 +38,7 @@ namespace eng
 
 					if (ImGui::Selectable(asset.name.c_str()))
 					{
-						component.model = assets.LoadModel(asset.relativePath);
+						component.model = assets.Models().LoadModel(asset.relativePath);
 					}
 					ImGui::PopID();
 				}

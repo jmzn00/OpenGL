@@ -1,6 +1,7 @@
 #include "editor.h"
 #include "editor_layer.h"
 #include "scene_layer.h"
+#include <eng/game/game_layer.h>
 
 #include <iostream>
 
@@ -20,9 +21,10 @@ namespace eng
 		m_editorContext = std::make_unique<EditorContext>(*m_commandExecutor, *m_currentScene, m_editorViewport);		
 
 		PushOverlay(m_imguiLayer);
+		PushLayer(new GameLayer(ctx, *m_currentScene));
 		PushLayer(new SceneLayer(ctx, *m_currentScene, *m_editorContext));
 		PushLayer(new EditorLayer(ctx, *m_editorContext));		
-				
+		
 		return true;
 	}
 	void Editor::Destroy()

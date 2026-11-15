@@ -28,19 +28,7 @@ namespace eng
 		message += typeid(sink).name();
 
 		Info(message);
-	}
-	void Logger::Info(std::string text)
-	{
-		Write({ Level::Info, std::move(text) });
-	}
-	void Logger::Warning(std::string text)
-	{
-		Write({ Level::Warning, std::move(text) });
-	}
-	void Logger::Error(std::string text)
-	{
-		Write({ Level::Error, std::move(text) });
-	}
+	}	
 	void Logger::Write(const Message& message)
 	{
 		for (ILogSink* sink : m_sinks)

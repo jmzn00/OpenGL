@@ -104,7 +104,25 @@ namespace eng
 					glm::vec3(0.0f, 0.0f, 0.0f),
 					glm::vec3(0.0f, 0.0f, 0.0f),
 					32.0f
-				});			
+				});		
+			m_materials["Container"] = std::make_shared<Material>(
+				MaterialProperties{
+					glm::vec3(0.1f, 0.1f, 0.1f),
+					glm::vec3(0.5f, 0.5f, 0.5f),
+					glm::vec3(1.0f, 1.0f, 1.0f),
+					32.0f
+				});
+			std::shared_ptr<Texture2D> texture =
+				std::make_shared<Texture2D>(ENGINE_ASSET_DIR "/textures/container2/container2.png");
+			std::shared_ptr<Texture2D> specular =
+				std::make_shared<Texture2D>(ENGINE_ASSET_DIR "/textures/container2/container2_specular.png");
+			std::shared_ptr<Texture2D> reflection =
+				std::make_shared<Texture2D>(ENGINE_ASSET_DIR "/textures/container2/container2_specular.png");
+
+			m_materials["Container"]->SetDiffuseTexture(texture);
+			m_materials["Container"]->SetSpecularMap(specular);
+			m_materials["Container"]->SetReflectionMap(reflection);
+
 			for (auto& mat : m_materials)
 			{
              mat.second->SetShaderProgram(m_shaders.GetShader("Default"));
@@ -114,6 +132,23 @@ namespace eng
 		void Clear()
 		{
 			m_materials.clear();			
+		}
+		std::shared_ptr<Material> GetOrCreate(aiMaterial* aiMaterial
+			, const std::string& directory
+			, const std::string& key)
+		{
+			auto iterator = m_materials.find(key);
+
+			if (iterator != m_materials.end())
+				return iterator->second;
+
+			auto material = Create(aiMaterial, directory);
+			m_materials.emplace(key, material);
+
+			material->SetShaderProgram(
+				m_shaders.GetShader("Default"));
+
+			return material;
 		}
 		std::shared_ptr<Material> Create(aiMaterial* aiMat, const std::string& directory)
 		{

@@ -3,7 +3,7 @@
         layout (location = 1) in vec3 aNormal;
         layout (location = 2) in vec2 aTexCoords;
 
-        uniform mat4 model;        
+        layout (location = 3) in mat4 model;   
 
         layout (std140) uniform Camera
         {

@@ -4,8 +4,7 @@
 #include <eng/renderer/mesh.h>
 #include <eng/graphics/material/material.h>
 #include <eng/graphics/texture/texture.h>
-#include <eng/graphics/material/material_factory.h>
-#include <eng/asset/asset_manager.h>
+#include <eng/graphics/material/material_library.h>
 
 #include <memory>
 #include <string>
@@ -16,6 +15,8 @@
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+
+#include <eng/core/logger.h>
 
 namespace eng
 {
@@ -28,8 +29,8 @@ namespace eng
 	class Model
 	{
 	public:
-		explicit Model(const std::string& path)
-			: m_key {path}
+		explicit Model(const std::string& path, MaterialLibrary& materialLibrary)
+			: m_key {path}, m_materialLibrary{materialLibrary}
 		{
 			LoadModel(path);
 		}
@@ -62,9 +63,9 @@ namespace eng
 			ProcessNode(scene->mRootNode, scene);
 
 			auto end = std::chrono::high_resolution_clock::now() - now;
-
-			std::cout << "model created in: " << std::chrono::duration_cast<std::chrono::milliseconds>(end) << " ms\n";
-
+			auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end);
+			
+			Logger::Instance().Info("[Model] Loaded in ", duration);
 		}
 		void ProcessNode(aiNode* node, const aiScene* scene)
 		{
@@ -147,8 +148,7 @@ namespace eng
 			}
 			else
 			{
-				part.material = AssetManager::Get().Materials().GetMaterial("Silver");
-				part.material->SetShaderProgram(AssetManager::Get().Shaders().GetShader("Default"));
+				part.material = m_materialLibrary.GetMaterial("Silver");				
 			}
 			part.mesh = std::make_shared<Mesh>(layout, vertices, indices);
 
@@ -160,13 +160,21 @@ namespace eng
 
 			for (unsigned int i = 0; i < scene->mNumMaterials; ++i)
 			{
+				aiString materialName;
+				scene->mMaterials[i]->Get(AI_MATKEY_NAME, materialName);
+
+				std::string cacheKey =
+					m_key + "::" + materialName.C_Str();
+
 				m_materials[i] =
-					MaterialFactory::CreateFromAssimp(
+					m_materialLibrary.GetOrCreate(
 						scene->mMaterials[i],
-						m_directory);
-				m_materials[i]->SetShaderProgram(AssetManager::Get().Shaders().GetShader("Default"));
+						m_directory, cacheKey);
 			}
 		}
+
+		MaterialLibrary& m_materialLibrary;
+
 		std::vector<ModelPart> m_parts;
 		std::string m_directory;
 		std::vector<std::shared_ptr<Material>> m_materials;

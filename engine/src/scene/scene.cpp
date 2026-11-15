@@ -11,7 +11,7 @@ namespace eng
 {
     Scene::Scene(EngineContext& ctx, const std::string& name)
         : m_engineContext{ ctx }, m_name{ name }
-    {
+    {                     
     }
     Entity& Scene::CreateEntity(const std::string& name)
     {		
@@ -21,7 +21,7 @@ namespace eng
     }
     Entity& Scene::CreateEntity()
     {
-        return CreateEntity("Unnamed");
+        return CreateEntity("Entity");
     }
     void Scene::ReplaceEntities(std::vector<std::unique_ptr<Entity>> entities)
     {
@@ -86,7 +86,8 @@ namespace eng
 
         if (const auto oldParentId = child->m_relationship.parent)
         {
-            if (Entity* oldParent = FindEntityById(oldParentId.value()))
+            Entity* oldParent = FindEntityById(oldParentId.value());
+            if (oldParent)
             {
                 auto& children = oldParent->m_relationship.children;
                 children.erase(
@@ -121,7 +122,7 @@ namespace eng
         return local;
     }
     void Scene::Render(Camera& camera, Framebuffer& scene, Framebuffer& output) const
-    {		
+    {	       
         Renderer::Get().BeginScene(camera);
         for (auto& entityPtr : m_entities)
         {

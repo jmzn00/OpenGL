@@ -151,6 +151,7 @@ namespace eng
 		TextureLibrary& textureLibrary = AssetManager::Get().Textures();
 		MeshLibrary& meshes = AssetManager::Get().Meshes();
 		MaterialLibrary& materials = AssetManager::Get().Materials();
+		ModelLibrary& models = AssetManager::Get().Models();
 		
 		try
 		{
@@ -245,8 +246,7 @@ namespace eng
 				else if (entityJson.contains("model"))
 				{
 					const std::string assetPath = entityJson.at("model").get<std::string>();
-					auto& model = entity->AddComponent<ModelComponent>();					
-					model.model = std::make_shared<Model>(assetPath);
+					entity->AddComponent<ModelComponent>(models.LoadModel(assetPath));
 				}
 
 				if (entityJson.contains("light"))

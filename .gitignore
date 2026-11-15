@@ -37,3 +37,6 @@ imgui.ini
 
 *.log
 *.tlog/
+
+# Engine stuff
+*.scene.json

@@ -8,6 +8,7 @@
 #include <eng/debug/assert.h>
 #include <eng/graphics/graphics_api.h>
 #include <eng/renderer/draw_command.h>
+#include <eng/renderer/render_batch.h>
 
 #include <eng/renderer/mesh.h>
 #include <eng/graphics/material/material.h>
@@ -40,42 +41,61 @@ namespace eng
 			GraphicsAPI::SetStencilFunc(GL_ALWAYS, 1, 0xFF);
 			GraphicsAPI::SetStencilMask(0xFF);
 
-			for (auto& cmd : context.renderQueue.opaque)
+			std::vector<RenderBatch> batches;
+			for (const auto& cmd : context.renderQueue.opaque)
 			{
-				ENG_ASSERT(cmd.mesh != nullptr, "MESH NULL");
+				auto it = std::find_if(
+					batches.begin(),
+					batches.end(),
+					[&](const RenderBatch& batch)
+					{
+						return batch.mesh == cmd.mesh
+							&& batch.material == cmd.material;
+					});
+				if (it == batches.end())
+				{
+					RenderBatch batch;
+					batch.material = cmd.material;
+					batch.mesh = cmd.mesh;
+					batch.transforms.push_back(cmd.worldTransform);
 
-			
-				ShaderProgram* shader = &cmd.material->GetShaderProgram();
-				if (shader == nullptr)
-					return;
+					batches.push_back(batch);
+				}
+				else
+				{
+					it->transforms.push_back(cmd.worldTransform);
+				}
+			}
+			for (const auto& batch : batches)
+			{
+				ENG_ASSERT(batch.mesh != nullptr, "MESH NULL");
+				ENG_ASSERT(batch.material != nullptr, "MATERIAL NULL");
 
-				cmd.material->Bind(context.graphicsAPI);				
-			
+				batch.material->Bind(context.graphicsAPI);
+
+				ShaderProgram* shader = &batch.material->GetShaderProgram();
 				if (shader != currentShader)
-				{			
+				{
 					shader->SetVec3(
 						"viewPos",
-						context.camera.GetPosition());										
-			
+						context.camera.GetPosition());
+					shader->SetFloat("time", static_cast<float>(-1));
+					shader->SetInt("skybox", context.skyboxUnit);
+
 					RenderLights(*shader, context);
 					currentShader = shader;
-				}		
+				}
 
-				shader->SetFloat("time",static_cast<float>(-1));
-				shader->SetInt("skybox", context.skyboxUnit);				
+				batch.mesh->UploadInstances(batch.transforms);
+				batch.mesh->Bind();
+				batch.mesh->DrawInstanced(static_cast<GLsizei>(batch.transforms.size()));
 
-				shader->SetMat4(
-					"model",
-					cmd.worldTransform);									
-			
-				cmd.mesh->Bind();
-				cmd.mesh->Draw();
-			
 				Profiler::Get().IncrementDrawCalls();
-				Profiler::Get().AddTriangles(static_cast<uint32_t>(cmd.mesh->GetVertexCount()));
+				Profiler::Get().AddTriangles(static_cast<uint32_t>
+					(batch.mesh->GetVertexCount() * batch.transforms.size()));
 			}
 		}
-	private:
+	private:			
 		void RenderLights(const ShaderProgram& shader, const RenderContext& context)
 		{
 			shader.SetPointLights(context.pointLights);

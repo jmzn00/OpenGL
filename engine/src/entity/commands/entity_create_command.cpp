@@ -28,6 +28,7 @@ namespace eng
 		ShaderLibrary& shaders = AssetManager::Get().Shaders();
 		MeshLibrary& meshes = AssetManager::Get().Meshes();
 		MaterialLibrary& materials = AssetManager::Get().Materials();
+		ModelLibrary& models = AssetManager::Get().Models();
 
 		if (arguments.empty())
 		{
@@ -46,19 +47,7 @@ namespace eng
 
 			Entity& ent = m_scene.CreateEntity(name);
 
-			auto mat = std::make_shared<Material>(*materials.GetMaterial("Silver"));
-			std::shared_ptr<Texture2D> texture =
-				std::make_shared<Texture2D>(ENGINE_ASSET_DIR "/textures/container2/container2.png");
-			std::shared_ptr<Texture2D> specular =
-				std::make_shared<Texture2D>(ENGINE_ASSET_DIR "/textures/container2/container2_specular.png");
-			std::shared_ptr<Texture2D> reflection =
-				std::make_shared<Texture2D>(ENGINE_ASSET_DIR "/textures/container2/container2_specular.png");
-
-			mat->SetShaderProgram(shaders.GetShader("Default"));
-			mat->SetDiffuseTexture(texture);
-			mat->SetSpecularMap(specular);
-			mat->SetReflectionMap(reflection);
-						
+			auto mat = materials.GetMaterial("Container");						
 			ent.AddComponent<MeshComponent>(meshes.Create("primitives::cube"), mat);
 
 			return { true, "Created ent: " + ent.GetName() + ' ' + std::to_string(ent.GetID()) };
@@ -99,7 +88,7 @@ namespace eng
 			Entity& ent = m_scene.CreateEntity(name);
 
 			auto& modelComp = ent.AddComponent<ModelComponent>();
-			modelComp.model = std::make_shared<Model>(ENGINE_ASSET_DIR "/models/backpack/backpack.obj");
+			modelComp.model = models.LoadModel(ENGINE_ASSET_DIR "/models/backpack/backpack.obj");
 
 			return { true, "Created ent: " + ent.GetName() + ' ' + std::to_string(ent.GetID()) };
 		}
@@ -110,7 +99,7 @@ namespace eng
 			Entity& ent = m_scene.CreateEntity(name);
 
 			auto& modelComp = ent.AddComponent<ModelComponent>();
-			modelComp.model = std::make_shared<Model>(ENGINE_ASSET_DIR "/models/rock/rock.obj");
+			modelComp.model = models.LoadModel(ENGINE_ASSET_DIR "/models/rock/rock.obj");
 
 			return { true, "Created ent: " + ent.GetName() + ' ' + std::to_string(ent.GetID()) };
 		}
@@ -121,7 +110,7 @@ namespace eng
 			Entity& ent = m_scene.CreateEntity(name);
 
 			auto& modelComp = ent.AddComponent<ModelComponent>();
-			modelComp.model = std::make_shared<Model>(ENGINE_ASSET_DIR "/models/planet/planet.obj");
+			modelComp.model = models.LoadModel(ENGINE_ASSET_DIR "/models/planet/planet.obj");
 
 			return { true, "Created ent: " + ent.GetName() + ' ' + std::to_string(ent.GetID()) };
 		}
@@ -134,7 +123,7 @@ namespace eng
 			ent.Transform().SetScale(glm::vec3(0.1, 0.1, 0.1));
 
 			auto& modelComp = ent.AddComponent<ModelComponent>();
-			modelComp.model = std::make_shared<Model>(ENGINE_ASSET_DIR "/models/sponza/sponza.obj");
+			modelComp.model = models.LoadModel(ENGINE_ASSET_DIR "/models/sponza/sponza.obj");
 
 			return { true, "Created ent: " + ent.GetName() + ' ' + std::to_string(ent.GetID()) };
 		}

@@ -2,7 +2,8 @@
 #define MATERIAL_FACTORY_H
 
 #include <eng/graphics/material/material.h>
-#include <eng/asset/asset_manager.h>
+#include <eng/graphics/texture/texture_library.h>
+
 #include <eng/debug/assert.h>
 
 #include <memory>
@@ -17,21 +18,11 @@ namespace eng
 	class MaterialFactory
 	{
 	public:
-		MaterialFactory()
-		{
-			ENG_ASSERT(m_instance == nullptr, "MATERIAL FACTORY INSTANCE ALREADY EXISTS");
-			m_instance = this;
-		}
-		static MaterialFactory& Instance()
-		{
-			return *m_instance;
-		}
-		static std::shared_ptr<Material> CreateFromAssimp(aiMaterial* aiMat, const std::string& directory)
-		{
-			return Instance().CreateFromAssimpInternal(aiMat, directory);
-		}	
-	private:
-		std::shared_ptr<Material> CreateFromAssimpInternal(aiMaterial* aiMat, const std::string& directory)
+		MaterialFactory(TextureLibrary& textures)
+			: m_textures {textures}
+		{			
+		}		
+		std::shared_ptr<Material> CreateFromAssimp(aiMaterial* aiMat, const std::string& directory)
 		{
 			MaterialProperties props{};
 
@@ -78,7 +69,10 @@ namespace eng
 			}
 
 			return material;
-		}
+		}	
+	private:
+		TextureLibrary& m_textures;
+
 		std::shared_ptr<Texture2D> LoadMaterialTexture(aiMaterial* aiMat, aiTextureType type
 			, const std::string& directory)
 		{
@@ -91,9 +85,8 @@ namespace eng
 			std::string texturePath =
 				directory + "/" + path.C_Str();
 
-			return AssetManager::Get().Textures().GetTexture(texturePath);
+			return m_textures.GetTexture(texturePath);
 		}
-		inline static MaterialFactory* m_instance;
 	};
 }
 #endif // !MATERIAL_FACTORY_H

@@ -5,18 +5,14 @@
 #include <eng/graphics/material/material_library.h>
 #include <eng/graphics/shader_library.h>
 #include <eng/renderer/mesh_library.h>
+#include <eng/asset/model_library.h>
+#include <eng/graphics/material/material_factory.h>
 
 #include <string>
 #include <vector>
 
 namespace eng
-{	
-	struct ModelAsset
-	{
-		std::string name;
-		std::string relativePath;
-	};
-	class Model;
+{		
 	class AssetManager
 	{
 	public:
@@ -30,10 +26,9 @@ namespace eng
 		MeshLibrary& Meshes();
 		TextureLibrary& Textures();
 		ShaderLibrary& Shaders();
-		MaterialLibrary& Materials();
-		std::vector<ModelAsset>& Models();
+		MaterialLibrary& Materials();		
 
-		std::shared_ptr<eng::Model> LoadModel(const std::string& relativePath);
+		ModelLibrary& Models();
 
 		void Init();
 		static AssetManager& Get();			
@@ -44,9 +39,8 @@ namespace eng
 		ShaderLibrary m_shaders{};
 		TextureLibrary m_textures{};
 		MeshLibrary m_meshes{};
-		MaterialLibrary m_materials{ m_shaders, m_textures };
-
-		std::vector<ModelAsset> m_models;
+		MaterialLibrary m_materials{ m_shaders, m_textures };		
+		ModelLibrary m_models{m_materials};
 	};
 }
 #endif // !ASSET_MANAGER_H
