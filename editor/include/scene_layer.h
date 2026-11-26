@@ -28,8 +28,6 @@ namespace eng
 		Scene& m_scene;
 		EditorContext& m_editorContext;
 
-		Camera m_editorCamera{};
-
 		uint32_t m_cameraWidth = 0;
 		uint32_t m_cameraHeight = 0;
 

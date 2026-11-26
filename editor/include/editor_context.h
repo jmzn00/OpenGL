@@ -5,6 +5,7 @@
 #include <eng/command/command_executor.h>
 #include <eng/renderer/viewport.h>
 #include <eng/scene/scene.h>
+#include <eng/camera/camera.h>
 
 namespace eng
 {
@@ -36,11 +37,17 @@ namespace eng
 		{
 			return m_sceneViewport;
 		}
+		Camera& GetEditorCamera()
+		{
+			return m_editorCamera;
+		}
 	private:
 		Viewport& m_sceneViewport;
 		std::uint32_t m_selectedEntityId{};
 		CommandExecutor& m_commandExecutor;
 		Scene& m_currentScene;
+		Camera m_editorCamera{};
+
 	};
 }
 #endif // !EDITOR_CONTEXT_H

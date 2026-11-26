@@ -50,6 +50,9 @@ namespace eng
 		Logger m_logger;
 
 		AssetManager m_assets{};
+
+		GLuint m_gpuQuery = 0;
+		bool m_gpuQueryPending = false;
 	};
 }
 #endif // !ENGINE_H

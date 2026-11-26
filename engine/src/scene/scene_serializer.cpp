@@ -46,33 +46,47 @@ namespace eng
 		json root;
 		root["version"] = 2;
 		root["sceneName"] = m_scene.GetName();
-		root["entities"] = json::array();
+		
+		Camera& editorCamera = m_scene.GetCamera();
+		glm::vec3 camPos = editorCamera.GetPosition();
 
+		root["editorCamera"] = {
+		{"position", {camPos.x, camPos.y, camPos.z}},
+		{"pitch", editorCamera.Pitch},
+		{"yaw", editorCamera.Yaw}
+		};
+
+		root["entities"] = json::array();
 		for (const auto& entityPtr : m_scene.GetEntities())
 		{
-			const Entity& entity = *entityPtr;
-			const TransformComponent& transform = entity.Transform();
+			const Entity& entity = *entityPtr;			
 
 			json entityJson;
 			entityJson["id"] = entity.GetID();
 			entityJson["parent"] = entity.GetParent()
 				? json(*entity.GetParent()) : json(nullptr);
+
+			const TransformComponent& transform = entity.Transform();
+			glm::vec3 position = transform.GetPosition();
+			glm::vec3 rotaion = transform.GetRotation();
+			glm::vec3 scale = transform.GetScale();
+
 			entityJson["name"] = entity.GetName();
 			entityJson["transform"] = {
 				{ "translation", {
-					transform.Translation.x,
-					transform.Translation.y,
-					transform.Translation.z
+					position.x,
+					position.y,
+					position.z
 				}},
 				{ "rotation", {
-					transform.Rotation.x,
-					transform.Rotation.y,
-					transform.Rotation.z
+					rotaion.x,
+					rotaion.y,
+					rotaion.z
 				}},
 				{ "scale", {
-					transform.Scale.x,
-					transform.Scale.y,
-					transform.Scale.z
+					scale.x,
+					scale.y,
+					scale.z
 				}}
 			};
 
@@ -88,7 +102,7 @@ namespace eng
 			else if (entity.HasComponent<ModelComponent>())
 			{
 				ModelComponent& model = entity.GetComponent<ModelComponent>();
-				entityJson["model"] = model.model->GetKey();
+				entityJson["model"] = model.GetModel()->GetKey();
 			}
 			if (entity.HasComponent<LightComponent>())
 			{
@@ -171,6 +185,23 @@ namespace eng
 				return false;
 			}
 
+			if (root.contains("editorCamera") && !root.at("editorCamera").is_null())
+			{
+				const auto& data = root.at("editorCamera");
+
+				const glm::vec3 position = ReadVec3(data.at("position"));
+				const float pitch = data.at("pitch").get<float>();
+				const float yaw = data.at("yaw").get<float>();
+
+				Camera& camera = m_scene.GetCamera();
+				camera.Pitch = pitch;
+				camera.Yaw = yaw;
+				camera.MoveTo(position);
+				camera.Look(pitch, yaw);
+
+				std::cout << "CAMERA LOAD: " << position.x << ' ' << position.y << ' ' << position.z << '\n';
+			}
+
 			std::vector<std::unique_ptr<Entity>> loadedEntities;
 			loadedEntities.reserve(root.at("entities").size());
 			std::unordered_map<std::uint32_t, Entity*> savedEntities;
@@ -196,9 +227,19 @@ namespace eng
 						? std::nullopt : std::optional<std::uint32_t>(readId(parent)));
 				}
 				const json& transformJson = entityJson.at("transform");
-				ReadTransformVec3(transformJson, "translation", entity->Transform().Translation);
-				ReadTransformVec3(transformJson, "rotation", entity->Transform().Rotation);
-				ReadTransformVec3(transformJson, "scale", entity->Transform().Scale);
+
+				TransformComponent transform = entity->Transform();
+				glm::vec3 position = transform.GetPosition();
+				glm::vec3 rotaion = transform.GetRotation();
+				glm::vec3 scale = transform.GetScale();
+
+				ReadTransformVec3(transformJson, "translation", position);
+				ReadTransformVec3(transformJson, "rotation", rotaion);
+				ReadTransformVec3(transformJson, "scale", scale);
+
+				transform.SetPosition(position);
+				transform.SetRotation(rotaion);
+				transform.SetScale(scale);
 
 				if (entityJson.contains("mesh"))
 				{
@@ -246,7 +287,7 @@ namespace eng
 				else if (entityJson.contains("model"))
 				{
 					const std::string assetPath = entityJson.at("model").get<std::string>();
-					entity->AddComponent<ModelComponent>(models.LoadModel(assetPath));
+					entity->AddComponent<ModelComponent>().SetModel(models.LoadModel(assetPath));
 				}
 
 				if (entityJson.contains("light"))

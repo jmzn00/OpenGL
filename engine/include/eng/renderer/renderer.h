@@ -21,8 +21,11 @@
 #include <eng/renderer/passes/skybox_pass.h>
 #include <eng/renderer/passes/debug_pass.h>
 
+#include <eng/scene/scene_environment.h>
 #include <eng/graphics/texture/cubemap_texture.h>
+#include <eng/time/stopwatch.h>
 
+#include <chrono>
 #include <vector>
 #include <string>
 #include <iostream>
@@ -46,17 +49,7 @@ namespace eng
 			AddPass<TransparentPass>();
 			AddPass<MaskedPass>();
 			AddPass<PostProcessPass>();
-			//AddPass<DebugPass>();
-
-			std::vector<std::string> faces{
-			ENGINE_ASSET_DIR"/textures/skybox/right.jpg", // right -
-			ENGINE_ASSET_DIR"/textures/skybox/left.jpg", // left - 
-			ENGINE_ASSET_DIR"/textures/skybox/top.jpg", // top
-			ENGINE_ASSET_DIR"/textures/skybox/bottom.jpg", // bottom
-			ENGINE_ASSET_DIR"/textures/skybox/front.jpg", // front
-			ENGINE_ASSET_DIR"/textures/skybox/back.jpg" }; // back
-
-			m_skybox = std::make_unique<CubemapTexture>(faces);
+			//AddPass<DebugPass>();			
 
 			glGenBuffers(1, &m_cameraUbo);
 			glBindBuffer(GL_UNIFORM_BUFFER, m_cameraUbo);
@@ -124,11 +117,25 @@ namespace eng
 		
 		void Submit(const DrawCommand& cmd)
 		{
-			m_commands.push_back(cmd);
+			m_commands.push_back(cmd);			
+
+			switch (cmd.material->GetAlphaMode())
+			{
+				case AlphaMode::Opaque:
+					m_renderQueue.opaque.push_back(cmd);
+					break;
+				case AlphaMode::Mask:
+					m_renderQueue.masked.push_back(cmd);
+					break;
+				case AlphaMode::Blend:
+				m_renderQueue.transparent.push_back(cmd);
+					break;
+			}
 		}
-		void BeginScene(Camera& camera)
+		void BeginScene(Camera& camera, const SceneEnvironment& environment)
 		{
-			m_currentCamera = &camera;
+			m_environment = &environment;
+			m_camera = &camera;
 
 			m_renderQueue.Clear();
 			m_commands.clear();
@@ -139,16 +146,16 @@ namespace eng
 		}
 		void EndScene()
 		{
-			m_currentCamera = nullptr;
+			m_camera = nullptr;
+			m_environment = nullptr;			
 		}
-		void SubmitLight(const Entity& lightEntity)
-		{
-			LightComponent& light = lightEntity.GetComponent<LightComponent>();
-			const TransformComponent& transform{ lightEntity.Transform() };
+		void SubmitLight(Entity& entity, LightComponent& light)
+		{			
+			const TransformComponent& transform{ entity.Transform() };
 
 			RenderLight renderLight{
 				light.type,
-				transform.Translation,
+				transform.GetPosition(),
 				transform.GetForward(),
 				light.ambient,
 				light.diffuse,
@@ -175,79 +182,68 @@ namespace eng
 		}		
 		void Render(Framebuffer& sceneTarget, Framebuffer& outputTarget)
 		{
-			ENG_ASSERT(m_currentCamera != nullptr,
+			ENG_ASSERT(m_camera != nullptr,
 				"No active scene");
-
-			BuildRenderQueue(*m_currentCamera);
+						
+			BuildRenderQueue(*m_camera);			
 			constexpr int skyboxUnit = 10;
-
+			
 			RenderContext context
 			{
 				m_graphicsAPI,
-				*m_currentCamera,
+				*m_camera,
 				m_renderQueue,
 				sceneTarget,
 				outputTarget,
-				*m_skybox,
+				*m_environment->skybox,
 				skyboxUnit,
 				m_pointLights,
 				m_directionalLights,
 				m_spotLights
-			};
+			};			
 			
 			Framebuffer::Bind(sceneTarget);
 			m_graphicsAPI.ClearBuffers();
 
 			glBindBuffer(GL_UNIFORM_BUFFER, m_cameraUbo);
-			glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::mat4), glm::value_ptr(m_currentCamera->GetProjection()));
-			glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::mat4),sizeof(glm::mat4), glm::value_ptr(m_currentCamera->GetView()));
+			glBufferSubData(
+				GL_UNIFORM_BUFFER,
+				0, sizeof(glm::mat4), 
+				glm::value_ptr(m_camera->GetProjection()));
+			glBufferSubData(GL_UNIFORM_BUFFER,
+				sizeof(glm::mat4),
+				sizeof(glm::mat4),
+				glm::value_ptr(m_camera->GetView()));
 							
-			m_skybox->Bind(skyboxUnit);
-
+			m_environment->skybox->Bind(skyboxUnit);
+			
+			
 			for (auto& pass : m_passes)
 			{
-				pass->Execute(context);
-			}
+				pass->Execute(context);								
+			}			
 			Framebuffer::BindDefault();
 		}		
 	private:
 		void BuildRenderQueue(Camera& camera)
-		{
-			m_renderQueue.Clear();
-
-			m_renderQueue.commands = m_commands;
-			for (const DrawCommand& cmd : m_commands)
-			{
-				ENG_ASSERT(cmd.material != nullptr, "MATERIAL NULL");
-
-				switch (cmd.material->GetAlphaMode())
-				{
-					case AlphaMode::Opaque:
-						m_renderQueue.opaque.push_back(cmd);
-						break;
-					case AlphaMode::Mask:
-						m_renderQueue.masked.push_back(cmd);
-						break;
-					case AlphaMode::Blend:
-						m_renderQueue.transparent.push_back(cmd);
-						break;
-				}
-			}
-			std::sort(
-				m_renderQueue.opaque.begin(),
-				m_renderQueue.opaque.end(),
-				[&](const DrawCommand& a, const DrawCommand& b)
-				{
-					const glm::vec4 aView =
-						camera.GetView() *
-						a.worldTransform[3];
-					const glm::vec4 bView =
-						camera.GetView() *
-						b.worldTransform[3];
-
-					return aView.z < bView.z;
-				}
-			);
+		{				
+			//m_renderQueue.commands = m_commands;			
+			
+			//std::sort(
+			//	m_renderQueue.opaque.begin(),
+			//	m_renderQueue.opaque.end(),
+			//	[&](const DrawCommand& a, const DrawCommand& b)
+			//	{
+			//		const glm::vec4 aView =
+			//			camera.GetView() *
+			//			a.worldTransform[3];
+			//		const glm::vec4 bView =
+			//			camera.GetView() *
+			//			b.worldTransform[3];
+			//
+			//		return aView.z < bView.z;
+			//	}
+			//);
 			std::sort(
 				m_renderQueue.transparent.begin(),
 				m_renderQueue.transparent.end(),
@@ -272,9 +268,10 @@ namespace eng
 		std::vector<RenderLight> m_pointLights;
 		std::vector<RenderLight> m_directionalLights;
 		std::vector<RenderLight> m_spotLights;
-		std::unique_ptr<CubemapTexture> m_skybox;
+		
+		const SceneEnvironment* m_environment = nullptr;
+		Camera* m_camera = nullptr;
 
-		Camera* m_currentCamera = nullptr;
 		GraphicsAPI& m_graphicsAPI;		
 
 		RenderQueue m_renderQueue;

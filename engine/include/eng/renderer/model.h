@@ -17,6 +17,7 @@
 #include <assimp/postprocess.h>
 
 #include <eng/core/logger.h>
+#include <eng/math/bounds.h>
 
 namespace eng
 {
@@ -42,6 +43,10 @@ namespace eng
 		{
 			return m_key;
 		}
+		const Bounds& GetBounds() const
+		{
+			return m_bounds;
+		}
 	private:
 		void LoadModel(const std::string& path)
 		{
@@ -61,6 +66,13 @@ namespace eng
 
 			LoadMaterials(scene);
 			ProcessNode(scene->mRootNode, scene);
+
+			m_bounds = {};
+			if (m_hasBounds)
+			{
+				m_bounds.center = (m_boundsMin + m_boundsMax) * 0.5f;
+				m_bounds.extents = (m_boundsMax - m_boundsMin) * 0.5f;
+			}
 
 			auto end = std::chrono::high_resolution_clock::now() - now;
 			auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end);
@@ -110,6 +122,19 @@ namespace eng
 			for (unsigned int i = 0; i < mesh->mNumVertices; i++)
 			{
 				auto& vertex = mesh->mVertices[i];
+				const glm::vec3 position(vertex.x, vertex.y, vertex.z);
+
+				if (!m_hasBounds)
+				{
+					m_boundsMin = position;
+					m_boundsMax = position;
+					m_hasBounds = true;
+				}
+				else
+				{
+					m_boundsMin = glm::min(m_boundsMin, position);
+					m_boundsMax = glm::max(m_boundsMax, position);
+				}
 				auto& normal = mesh->mNormals[i];
 
 				vertices.push_back(vertex.x);
@@ -172,6 +197,11 @@ namespace eng
 						m_directory, cacheKey);
 			}
 		}
+
+		Bounds m_bounds{};
+		glm::vec3 m_boundsMin{ 0.0f };
+		glm::vec3 m_boundsMax{ 0.0f };
+		bool m_hasBounds = false;
 
 		MaterialLibrary& m_materialLibrary;
 

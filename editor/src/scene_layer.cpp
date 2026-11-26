@@ -1,4 +1,5 @@
 #include "scene_layer.h"
+#include <chrono>
 
 namespace eng
 {
@@ -14,16 +15,18 @@ namespace eng
 	void SceneLayer::OnAttach()
 	{	
 		Window& window = m_engineContext.GetWindow();
+		Camera& camera = m_scene.GetCamera();
 
-		m_editorCamera.SetViewportSize(window.GetWidth(), window.GetHeight());
-		m_editorCamera.Pitch = -90.0f;
-		m_editorCamera.Yaw = 0.0f;		
+		camera.SetViewportSize(window.GetWidth(), window.GetHeight());
+		camera.Pitch = -90.0f;
+		camera.Yaw = 0.0f;		
 		
 		m_engineContext.WindowResizeEvents().Subscribe(
 			[this]
 			(const WindowResizeEvent& e)
-			{				
-				m_editorCamera
+			{			
+				Camera& cam = m_scene.GetCamera();
+				cam
 					.SetViewportSize(
 						e.Width,
 						e.Height
@@ -34,6 +37,9 @@ namespace eng
 	}
 	void SceneLayer::Update(float dt)
 	{		
+		using Clock = std::chrono::steady_clock;
+		const auto start = Clock::now();
+
 		Viewport& viewport = m_editorContext.GetSceneViewport();
 
 		UpdateCamera(dt, m_editorContext.GetSceneViewport());
@@ -42,17 +48,23 @@ namespace eng
 		const uint32_t width = viewport.GetWidth();
 		const uint32_t height = viewport.GetHeight();
 
+		Camera& camera = m_scene.GetCamera();
 		if (width != m_cameraWidth || height != m_cameraHeight)
 		{
-			m_editorCamera.SetViewportSize(width, height);
+			camera.SetViewportSize(width, height);
 			m_cameraWidth = width;
 			m_cameraHeight = height;
 		}
 		viewport.SetRenderArea();
 		
 		m_scene.Update(dt);
-		m_scene.Render(m_editorCamera
-			, viewport.GetSceneTarget(), viewport.GetOutputTarget());
+		m_scene.Render(viewport.GetSceneTarget(), viewport.GetOutputTarget());
+
+		const double elapsedMs =
+			std::chrono::duration<double, std::milli>(
+				Clock::now() - start).count();
+
+		Profiler::Get().AddCpuRenderMs(elapsedMs);
 	}
 	void SceneLayer::UpdateCamera(float dt, Viewport& viewport)
 	{	
@@ -61,8 +73,10 @@ namespace eng
 
 		float cameraSpeed = 1.0f * dt;
 		const float rotationSensitivity = 0.1f;
+		
+		Camera& camera = m_scene.GetCamera();
 
-		glm::vec3 cameraPosition = m_editorCamera.GetPosition();
+		glm::vec3 cameraPosition = camera.GetPosition();
 
 		if (m_input->IsKeyPressed(GLFW_KEY_LEFT_SHIFT))
 		{
@@ -71,51 +85,51 @@ namespace eng
 		if (m_input->IsKeyPressed(GLFW_KEY_W))
 		{
 			cameraPosition +=
-				cameraSpeed * m_editorCamera.GetForward();
+				cameraSpeed * camera.GetForward();
 		}
 		if (m_input->IsKeyPressed(GLFW_KEY_S))
 		{
 			cameraPosition -=
-				cameraSpeed * m_editorCamera.GetForward();
+				cameraSpeed * camera.GetForward();
 		}
 		if (m_input->IsKeyPressed(GLFW_KEY_D))
 		{
 			cameraPosition +=
-				cameraSpeed * m_editorCamera.GetRight();
+				cameraSpeed * camera.GetRight();
 		}
 		if (m_input->IsKeyPressed(GLFW_KEY_A))
 		{
 			cameraPosition -=
-				cameraSpeed * m_editorCamera.GetRight();
+				cameraSpeed * camera.GetRight();
 		}		
 		if (m_input->IsKeyPressed(GLFW_KEY_Q))
 		{
 			cameraPosition -=
-				cameraSpeed * m_editorCamera.GetUp();
+				cameraSpeed * camera.GetUp();
 		}
 		if (m_input->IsKeyPressed(GLFW_KEY_E))
 		{
 			cameraPosition +=
-				cameraSpeed * m_editorCamera.GetUp();
-		}
+				cameraSpeed * camera.GetUp();
+		}		
 
-		m_editorCamera.MoveTo(cameraPosition);		
+		camera.MoveTo(cameraPosition);		
 
 		const glm::vec2 mouseDelta = m_input->MouseDelta();
 
-		m_editorCamera.Yaw +=
+		camera.Yaw +=
 			mouseDelta.x * rotationSensitivity;
 
-		m_editorCamera.Pitch -=
+		camera.Pitch -=
 			mouseDelta.y * rotationSensitivity;
 
-		m_editorCamera.Pitch = glm::clamp(
-			m_editorCamera.Pitch,
+		camera.Pitch = glm::clamp(
+			camera.Pitch,
 			-89.0f,
 			89.0f);
 
-		m_editorCamera.Look(
-			m_editorCamera.Pitch,
-			m_editorCamera.Yaw);
+		camera.Look(
+			camera.Pitch,
+			camera.Yaw);
 	}
 }

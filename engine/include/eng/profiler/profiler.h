@@ -50,7 +50,7 @@ namespace eng
 			s.FrameMs = frameMs;
 			s.CpuRenderMs = m_cpuRenderMs.exchange(0.0);
 			s.CpuUpdateMs = m_cpuUpdateMs.exchange(0.0);
-			s.GpuMs = m_gpuMs.exchange(0.0);
+			s.GpuMs = m_gpuMs.load();
 			s.drawCalls = m_drawCalls.load();
 			s.triangles = m_triangles.load();
 
@@ -62,6 +62,18 @@ namespace eng
 		void IncrementDrawCalls(uint32_t n = 1) { m_drawCalls.fetch_add(n); }
 		void AddTriangles(uint32_t n) { m_triangles.fetch_add(n); }
 
+		void AddCpuUpdateMs(double ms)
+		{
+			m_cpuUpdateMs.fetch_add(ms);
+		}
+		void AddCpuRenderMs(double ms)
+		{
+			m_cpuRenderMs.fetch_add(ms);
+		}
+		void SetGpuMs(double ms)
+		{
+			m_gpuMs.store(ms);
+		}
 		const std::vector<FrameSample> GetHistory()
 		{
 			std::lock_guard<std::mutex> lg(m_historyMutex);

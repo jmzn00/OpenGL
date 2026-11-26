@@ -39,6 +39,8 @@ namespace eng
 				ENG_ASSERT(cmd.material != nullptr, "Material null");
 
 				ShaderProgram* shader = &cmd.material->GetShaderProgram();
+				ENG_ASSERT(shader != nullptr, "SHADER NULL");
+
 				cmd.material->Bind(context.graphicsAPI);
 				if (shader != currentShader)
 				{

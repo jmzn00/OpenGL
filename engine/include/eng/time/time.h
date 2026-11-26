@@ -6,10 +6,7 @@ namespace eng
 	class Time
 	{
 	public:
-		Time()
-		{
-		
-		}
+		Time() = default;
 		void Reset()
 		{
 			m_start = m_prev = Clock::now();

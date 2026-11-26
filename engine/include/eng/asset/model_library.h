@@ -30,6 +30,7 @@ namespace eng
 			m_assets.push_back({ "Backpack", ENGINE_ASSET_DIR"/models/backpack/backpack.obj" });
 			m_assets.push_back({ "Sponza", ENGINE_ASSET_DIR"/models/sponza/sponza.obj" });
 			m_assets.push_back({ "Camera", ENGINE_ASSET_DIR"/models/camera/Camera.fbx" });
+			m_assets.push_back({ "Peach Castle", ENGINE_ASSET_DIR"/models/peach castle/Peaches Castle.obj" });
 		}
 		std::shared_ptr<Model> LoadModel(const std::string& relativePath)
 		{

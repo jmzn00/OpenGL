@@ -49,7 +49,7 @@ namespace eng
 		{
 			return { false, "Usage: ent.move <name> <position / 1 2 3>" };
 		}
-		ent->Transform().MoveTo(glm::vec3(x, y, z));
+		ent->Transform().SetPosition({x, y, z});
 
 		std::string msg =
 			"Moved " +

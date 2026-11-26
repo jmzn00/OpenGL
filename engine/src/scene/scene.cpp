@@ -7,15 +7,27 @@
 #include <algorithm>
 #include <unordered_set>
 
+#include <eng/time/stopwatch.h>
+#include <eng/math/frustum.h>
 namespace eng
 {
     Scene::Scene(EngineContext& ctx, const std::string& name)
         : m_engineContext{ ctx }, m_name{ name }
-    {                     
+    {              
+        std::vector<std::string> faces{
+            ENGINE_ASSET_DIR"/textures/skybox/right.jpg", // right -
+            ENGINE_ASSET_DIR"/textures/skybox/left.jpg", // left - 
+            ENGINE_ASSET_DIR"/textures/skybox/top.jpg", // top
+            ENGINE_ASSET_DIR"/textures/skybox/bottom.jpg", // bottom
+            ENGINE_ASSET_DIR"/textures/skybox/front.jpg", // front
+            ENGINE_ASSET_DIR"/textures/skybox/back.jpg" }; // back
+
+        m_environment.skybox = std::make_shared<CubemapTexture>(faces);
     }
     Entity& Scene::CreateEntity(const std::string& name)
     {		
         m_entities.emplace_back(std::make_unique<Entity>(name));
+        m_entities.back()->m_scene = this;        
        
         return *m_entities.back();
     }
@@ -26,10 +38,14 @@ namespace eng
     void Scene::ReplaceEntities(std::vector<std::unique_ptr<Entity>> entities)
     {
         m_entities = std::move(entities);
+        for (auto& entity : m_entities)
+            entity->m_scene = this;
+        MarkRenderablesDirty();
     }
     void Scene::ClearEntities()
     {
         m_entities.clear();
+        MarkRenderablesDirty();
     }
     Entity* Scene::FindEntityByName(const std::string_view name) const
     {
@@ -121,51 +137,86 @@ namespace eng
 
         return local;
     }
-    void Scene::Render(Camera& camera, Framebuffer& scene, Framebuffer& output) const
-    {	       
-        Renderer::Get().BeginScene(camera);
-        for (auto& entityPtr : m_entities)
-        {
-            Entity& entity = *entityPtr;
-    
-            if (entity.HasComponent<LightComponent>())
-            {
-                Renderer::Get().SubmitLight(entity);
-            }
-            if (entity.HasComponent<ModelComponent>())
-            {
-                auto& mc = entity.GetComponent<ModelComponent>();
-                if (mc.model == nullptr)
-                    break;
+    void Scene::Render(Framebuffer& scene, Framebuffer& output)
+    {   
+        Render(m_camera, scene, output);
+    }
+    void Scene::Render(Camera& camera, Framebuffer& scene, Framebuffer& output)
+    {	         
+        Renderer& renderer = Renderer::Get();
+        const Frustum frustum(camera.GetProjection() * camera.GetView());
 
-                for (auto& part : mc.model->GetParts())
-                {
-                    Renderer::Get().Submit(
-                        {
-                            part.mesh.get(),
-                            part.material.get(),
-                            GetWorldTransform(entity),
-                            &entity
-                        });
-                }
-            }
-    
-            if (!entity.HasComponent<MeshComponent>())
-                continue;
-    
-            auto& meshComponent = entity.GetComponent<MeshComponent>();
-            if (meshComponent.mesh == nullptr || meshComponent.material == nullptr)
-                continue;
-    
-            Renderer::Get().Submit(
-                { meshComponent.mesh.get()
-                , meshComponent.material.get()
-                , GetWorldTransform(entity)
-                , &entity
-                });
+        if (m_renderablesDirty)
+        {
+            BuildRenderableLists();
+            m_renderablesDirty = false;
         }
-        Renderer::Get().Render(scene, output);
-        Renderer::Get().EndScene();                
+
+        renderer.BeginScene(camera, m_environment);
+        
+        for (const auto& lr : m_lightRenderables)
+        {
+            renderer.SubmitLight(*lr.entity, *lr.light);
+        }
+        for (const auto& mr : m_modelRenderables)
+        {
+            const Model* model = mr.model->GetModel();
+            if (!model)
+                continue;
+
+            const glm::mat4 world = GetWorldTransform(*mr.entity);       
+            
+            if (!frustum.Intersercts(model->GetBounds(), world))
+                continue;
+            
+            for (const auto& part : mr.model->GetModel()->GetParts())
+            {
+                renderer.Submit(
+                    {
+                        part.mesh.get(),
+                        part.material.get(),
+                        world,
+                        mr.entity
+                    });
+            }            
+        }
+        for (const auto& mr : m_meshRenderables)
+        {
+            if (!mr.mesh->mesh || !mr.mesh->material)
+                continue;
+
+            renderer.Submit(
+            { mr.mesh->mesh.get()
+            , mr.mesh->material.get()
+            , GetWorldTransform(*mr.entity)
+            , mr.entity
+            });
+        }                
+
+        renderer.Render(scene, output);
+        renderer.EndScene();                        
+    }
+    void Scene::BuildRenderableLists()
+    {        
+        m_lightRenderables.clear();
+        m_meshRenderables.clear();
+        m_modelRenderables.clear();
+
+        for (const auto& entity : m_entities)
+        {
+            if (auto* lc = entity->TryGetComponent<LightComponent>())
+            {                
+                m_lightRenderables.push_back({ entity.get(), lc });
+            }
+            if (auto* mc = entity->TryGetComponent<ModelComponent>())
+            {
+                m_modelRenderables.push_back({ entity.get(), mc });
+            }
+            if (auto* mc = entity->TryGetComponent<MeshComponent>())
+            {                
+                m_meshRenderables.push_back({ entity.get(), mc});
+            }
+        }
     }
 	void Scene::Update(float)
 	{        

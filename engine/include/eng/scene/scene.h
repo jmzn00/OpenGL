@@ -6,6 +6,7 @@
 #include <eng/core/engine_context.h>
 #include <eng/renderer/render_queue.h>
 #include <eng/graphics/framebuffer.h>
+#include <eng/scene/scene_environment.h>
 
 #include <vector>
 #include <string>
@@ -13,6 +14,21 @@
 
 namespace eng
 {
+	struct LightRenderable
+	{
+		Entity* entity;
+		LightComponent* light;
+	};
+	struct ModelRenderable
+	{
+		Entity* entity;
+		ModelComponent* model;
+	};
+	struct MeshRenderable
+	{
+		Entity* entity;
+		MeshComponent* mesh;
+	};	
 	class Scene
 	{
 	public:
@@ -21,7 +37,8 @@ namespace eng
 		Scene& operator=(const Scene&) = delete;
 
 		void Update(float dt);
-		void Render(Camera& camera, Framebuffer& scene, Framebuffer& output) const;
+		void Render(Camera& camera, Framebuffer& scene, Framebuffer& output);
+		void Render(Framebuffer& scene, Framebuffer& output);
 
 		Entity& CreateEntity();
 		Entity& CreateEntity(const std::string& name);
@@ -35,10 +52,10 @@ namespace eng
 		bool SetParent(std::uint32_t childId, std::optional<std::uint32_t> parentId);
 		glm::mat4 GetWorldTransform(const Entity& entity) const;
 
-		Camera& GetMainCamera()
+		SceneEnvironment& GetEnvironment()
 		{
-			return m_mainCamera;
-		}
+			return m_environment;
+		}		
 		const std::string& GetName() const
 		{
 			return m_name;
@@ -47,14 +64,30 @@ namespace eng
 		{
 			m_name = name;
 		}
-		
+		void MarkRenderablesDirty()
+		{
+			m_renderablesDirty = true;
+		}	
+		Camera& GetCamera()
+		{
+			return m_camera;
+		}
+		void BuildRenderableLists();
+
 		const std::vector<std::unique_ptr<Entity>>& GetEntities() const;
 	private:
+		Camera m_camera{};
+
+		SceneEnvironment m_environment{};
 		std::vector<std::unique_ptr<Entity>> m_entities{};
 		RenderQueue m_renderQueue{ };
 		EngineContext& m_engineContext;
-		Camera m_mainCamera{};
 		std::string m_name;
+
+		std::vector<LightRenderable> m_lightRenderables;
+		std::vector<ModelRenderable> m_modelRenderables;
+		std::vector<MeshRenderable>	 m_meshRenderables;
+		bool m_renderablesDirty = false;
 	};
 }
 #endif // !SCENE_H

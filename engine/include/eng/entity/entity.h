@@ -10,6 +10,7 @@
 
 namespace eng
 {
+	class Scene;
 	class Entity
 	{
 	public:	
@@ -28,19 +29,26 @@ namespace eng
 		{
 			return m_transform;
 		}
-
+		const BoundsComponent& Bounds() const
+		{
+			return m_bounds;
+		}
 		template<typename T, typename ... Args>
 		T& AddComponent(Args&&... args)
 		{
 			auto component = std::make_shared<T>(std::forward<Args>(args)...);
 			m_components[typeid(T)] = component;
 
+			NotifyComponentsChanged();
 			return *component;
 		}
 		template<typename T>
 		bool RemoveComponent()
 		{
-			return m_components.erase(typeid(T)) != 0;
+			if (m_components.erase(typeid(T)) == 0)
+				return false;
+			NotifyComponentsChanged();
+			return true;
 		}
 		template<typename T>
 		T& GetComponent() const
@@ -51,6 +59,14 @@ namespace eng
 		bool HasComponent() const
 		{
 			return m_components.find(typeid(T)) != m_components.end();
+		}
+		template<typename T>
+		T* TryGetComponent() const
+		{
+			auto it = m_components.find(typeid(T));
+			return it == m_components.end()
+				? nullptr
+				: static_cast<T*>(it->second.get());
 		}
 		void SetName(const std::string& name)
 		{
@@ -79,15 +95,18 @@ namespace eng
 		const std::vector<uint32_t>& GetChildren()
 		{
 			return m_relationship.children;
-		}
+		}		
+		void NotifyComponentsChanged();		
 	private:
 		friend class Scene;
+		Scene* m_scene = nullptr;
 
 		inline static std::uint32_t s_nextID = 0;
 		std::uint32_t m_id;		
 
 		TransformComponent m_transform{};
-		RelationshipComponent m_relationship{};
+		RelationshipComponent m_relationship{};		
+		BoundsComponent m_bounds{};
 
 		std::unordered_map<std::type_index, std::shared_ptr<void>> m_components;
 		std::string m_name{ "Unnamed" };

@@ -40,36 +40,41 @@ namespace eng
 			GraphicsAPI::SetStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 			GraphicsAPI::SetStencilFunc(GL_ALWAYS, 1, 0xFF);
 			GraphicsAPI::SetStencilMask(0xFF);
+			
+			for (auto& batch : m_batches)
+				batch.transforms.clear();
 
-			std::vector<RenderBatch> batches;
 			for (const auto& cmd : context.renderQueue.opaque)
 			{
 				auto it = std::find_if(
-					batches.begin(),
-					batches.end(),
+					m_batches.begin(),
+					m_batches.end(),
 					[&](const RenderBatch& batch)
 					{
 						return batch.mesh == cmd.mesh
 							&& batch.material == cmd.material;
 					});
-				if (it == batches.end())
+				if (it == m_batches.end())
 				{
 					RenderBatch batch;
 					batch.material = cmd.material;
 					batch.mesh = cmd.mesh;
 					batch.transforms.push_back(cmd.worldTransform);
 
-					batches.push_back(batch);
+					m_batches.push_back(batch);
 				}
 				else
 				{
 					it->transforms.push_back(cmd.worldTransform);
 				}
 			}
-			for (const auto& batch : batches)
+			for (const auto& batch : m_batches)
 			{
 				ENG_ASSERT(batch.mesh != nullptr, "MESH NULL");
 				ENG_ASSERT(batch.material != nullptr, "MATERIAL NULL");
+
+				if (batch.transforms.empty())
+					continue;
 
 				batch.material->Bind(context.graphicsAPI);
 
@@ -92,8 +97,8 @@ namespace eng
 
 				Profiler::Get().IncrementDrawCalls();
 				Profiler::Get().AddTriangles(static_cast<uint32_t>
-					(batch.mesh->GetVertexCount() * batch.transforms.size()));
-			}
+					(batch.mesh->GetVertexCount() * batch.transforms.size()));				
+			}				
 		}
 	private:			
 		void RenderLights(const ShaderProgram& shader, const RenderContext& context)
@@ -102,6 +107,7 @@ namespace eng
 			shader.SetDirectionalLights(context.directionalLights);
 			shader.SetSpotLights(context.spotLights);
 		}
+		std::vector<RenderBatch> m_batches;
 	};
 }
 #endif // !GEOMETRY_PASS_H

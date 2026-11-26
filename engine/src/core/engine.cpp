@@ -128,6 +128,8 @@ namespace eng
         m_context = std::make_unique<EngineContext>
             (*m_window, m_logger, m_graphicsApi, m_input, *m_renderer);
 
+        glGenQueries(1, &m_gpuQuery);
+
         return m_application->Init(*m_context);
 	}
 	void Engine::Run()
@@ -137,12 +139,42 @@ namespace eng
         while (!m_application->NeedsToBeClosed())
         {                           
             Profiler::Get().BeginFrame();
+            
+            if (m_gpuQueryPending)
+            {
+                GLint available = GL_FALSE;
+                glGetQueryObjectiv(
+                    m_gpuQuery, GL_QUERY_RESULT_AVAILABLE, &available);
 
-            m_graphicsApi.ClearBuffers();
+                if (available)
+                {
+                    GLuint64 nanoseconds = 0;
+                    glGetQueryObjectui64v(
+                        m_gpuQuery, GL_QUERY_RESULT, &nanoseconds);
+
+                    Profiler::Get().SetGpuMs(
+                        static_cast<double>(nanoseconds) / 1'000'000.0);
+
+                    m_gpuQueryPending = false;
+                }
+            }
+
             glfwPollEvents();
             m_input.Update(m_window->GetNativeWindow());
             m_time.Update();
-            m_application->Update(m_time.Delta());
+            
+            const bool measureGpu = !m_gpuQueryPending;
+            if (measureGpu)
+                glBeginQuery(GL_TIME_ELAPSED, m_gpuQuery);
+
+            m_graphicsApi.ClearBuffers();
+            m_application->Update(m_time.Delta());            
+
+            if (measureGpu)
+            {
+                glEndQuery(GL_TIME_ELAPSED);
+                m_gpuQueryPending = true;
+            }
 
             glfwSwapBuffers(m_window->GetNativeWindow());
 
@@ -156,11 +188,12 @@ namespace eng
             m_application->Destroy();
             m_application.reset();
         }
+        glDeleteQueries(1, &m_gpuQuery);
 
+        m_renderer.reset();
         m_window.reset();
-        m_context.reset();
-        m_renderer.reset();          
-
+        m_context.reset();              
+        
         glfwTerminate();
 	}
 	void Engine::SetApplication(std::unique_ptr<Application> app)

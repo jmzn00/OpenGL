@@ -65,7 +65,7 @@ namespace eng
 		void MoveTo(glm::vec3 position)
 		{
 			m_position = position;
-			RecalculateView();
+ 			RecalculateView();
 		}
 
 		float Pitch{};

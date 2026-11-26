@@ -17,17 +17,30 @@ namespace eng
 		}
 		void DrawTransform(TransformComponent& transform)
 		{
-			ImGui::DragFloat3("Position", &transform.Translation.x, 0.1f);
-			ImGui::DragFloat3("Rotation", &transform.Rotation.x, 0.1f);
-			ImGui::DragFloat3("Scale", &transform.Scale.x, 0.1f);
+			glm::vec3 position = transform.GetPosition();
+			glm::vec3 rotation = transform.GetRotation();
+			glm::vec3 scale = transform.GetScale();
+
+			if (ImGui::DragFloat3("Position", &position.x, 0.1f))
+			{
+				transform.SetPosition(position);
+			}
+			if (ImGui::DragFloat3("Rotation", &rotation.x, 0.1f))
+			{
+				transform.SetRotation(rotation);
+			}
+			if (ImGui::DragFloat3("Scale", &scale.x, 0.1f))
+			{
+				transform.SetScale(scale);
+			}
 		}
 		void DrawModel(ModelComponent& component)
 		{
 			auto& assets = AssetManager::Get();
 			auto& models = assets.Models().Assets();
 
-			const char* preview = component.model
-				? component.model->GetKey().c_str()
+			const char* preview = component.GetModel()
+				? component.GetModel()->GetKey().c_str()
 				: "None";
 
 			if (ImGui::BeginCombo("Model", preview))
@@ -38,7 +51,7 @@ namespace eng
 
 					if (ImGui::Selectable(asset.name.c_str()))
 					{
-						component.model = assets.Models().LoadModel(asset.relativePath);
+						component.SetModel(assets.Models().LoadModel(asset.relativePath));
 					}
 					ImGui::PopID();
 				}
