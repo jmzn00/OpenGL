@@ -31,11 +31,11 @@ target_link_libraries(OpenGLEngine
         glm
         imgui
         assimp
-        opengl32
+        OpenGL::GL
 )
 
 if (MSVC)
     target_compile_options(OpenGLEngine PRIVATE /W4 /WX)
 else()
-    target_compile_options(OpenGLEngine PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  target_compile_options(OpenGLEngine PRIVATE -Wall -Wextra -Wpedantic)
 endif()

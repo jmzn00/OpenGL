@@ -9,6 +9,10 @@ set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
+# Use Assimp's bundled minizip even if system minizip was cached earlier.
+set(ASSIMP_BUILD_MINIZIP ON)
+set(UNZIP_FOUND FALSE)
+
 add_subdirectory(assimp)
 
 add_library(glad
@@ -49,5 +53,5 @@ target_compile_definitions(imgui PRIVATE
 
 target_link_libraries(imgui PUBLIC
     glfw
-    opengl32
+    OpenGL::GL
 )

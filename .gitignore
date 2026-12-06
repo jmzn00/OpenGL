@@ -9,6 +9,7 @@ out/
 build/
 x64-Debug/
 x64-Release/
+build-local/
 
 # CMake
 CMakeFiles/
