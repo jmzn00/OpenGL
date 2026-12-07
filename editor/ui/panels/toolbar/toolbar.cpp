@@ -89,6 +89,15 @@ namespace eng
 
 			ImGui::EndPopup();
 		}
+
+		ImGui::SameLine();
+		if (ImGui::Button("Start Physics"))
+			m_scene.StartSimulation();
+
+		ImGui::SameLine();
+		if (ImGui::Button("Stop Physics"))
+			m_scene.StopSimulation();
+
 		ImGui::End();
 	}
 	void Toolbar::DrawNewScenePopup()

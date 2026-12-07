@@ -23,7 +23,7 @@ bool Editor::Init(EngineContext &ctx) {
 
   PushOverlay(m_imguiLayer);
   //  PushLayer(new GameLayer(ctx, *m_currentScene));
-  PushLayer(new DeadlockLayer(*m_currentScene));
+  //  PushLayer(new DeadlockLayer(*m_currentScene));
   PushLayer(new SceneLayer(ctx, *m_currentScene, *m_editorContext));
   PushLayer(new EditorLayer(ctx, *m_editorContext));
 

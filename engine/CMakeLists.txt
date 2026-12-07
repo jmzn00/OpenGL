@@ -33,6 +33,7 @@ target_link_libraries(OpenGLEngine
         assimp
         OpenGL::GL
 )
+target_link_libraries(OpenGLEngine PUBLIC box3d::box3d)
 
 if (MSVC)
     target_compile_options(OpenGLEngine PRIVATE /W4 /WX)

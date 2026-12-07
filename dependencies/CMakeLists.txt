@@ -14,6 +14,7 @@ set(ASSIMP_BUILD_MINIZIP ON)
 set(UNZIP_FOUND FALSE)
 
 add_subdirectory(assimp)
+add_subdirectory(box3d)
 
 add_library(glad
     glad/src/glad.c
