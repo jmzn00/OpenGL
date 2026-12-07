@@ -33,12 +33,16 @@ public:
     ImGui::DragFloat("Friction", &physics.friction, 0.01f, 0.0f, 1.0f, "%.2f",
                      ImGuiSliderFlags_AlwaysClamp);
   }
-  void DrawTransform(TransformComponent &transform) {
+  // returns if the position control is active
+  bool DrawTransform(TransformComponent &transform) {
     glm::vec3 position = transform.GetPosition();
     glm::vec3 rotation = transform.GetRotation();
     glm::vec3 scale = transform.GetScale();
 
-    if (ImGui::DragFloat3("Position", &position.x, 0.1f)) {
+    const bool changed = ImGui::DragFloat3("Position", &position.x, 0.1f);
+    const bool positionActive = ImGui::IsItemActive();
+
+    if (changed) {
       transform.SetPosition(position);
     }
     if (ImGui::DragFloat3("Rotation", &rotation.x, 0.1f)) {
@@ -47,6 +51,8 @@ public:
     if (ImGui::DragFloat3("Scale", &scale.x, 0.1f)) {
       transform.SetScale(scale);
     }
+
+    return positionActive;
   }
   void DrawModel(ModelComponent &component) {
     auto &assets = AssetManager::Get();

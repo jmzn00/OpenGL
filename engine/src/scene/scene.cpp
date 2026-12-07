@@ -1,6 +1,3 @@
-#include "box3d/collision.h"
-#include "box3d/id.h"
-#include "box3d/types.h"
 #include <eng/renderer/renderer.h>
 #include <eng/scene/scene.h>
 
@@ -11,7 +8,6 @@
 #include <gtc/quaternion.hpp>
 #include <unordered_set>
 
-#include <box3d/box3d.h>
 #include <eng/entity/components.h>
 #include <eng/math/frustum.h>
 #include <eng/time/stopwatch.h>
@@ -27,8 +23,12 @@ Scene::Scene(EngineContext &ctx, const std::string &name)
       ENGINE_ASSET_DIR "/textures/skybox/back.jpg"};  // back
 
   m_environment.skybox = std::make_shared<CubemapTexture>(faces);
+  if (!m_physics.Start()) {
+    m_engineContext.GetLogger().Error("SCENE::PHYSICS_FAILED_TO_START");
+  } else {
+    m_engineContext.GetLogger().Info("SCENE::PHYSICS_STARTED");
+  }
 }
-Scene::~Scene() { StopSimulation(); }
 Entity &Scene::CreateEntity(const std::string &name) {
   m_entities.emplace_back(std::make_unique<Entity>(name));
   m_entities.back()->m_scene = this;
@@ -183,82 +183,9 @@ void Scene::BuildRenderableLists() {
     }
   }
 }
-void Scene::StartSimulation() {
-
-  if (b3World_IsValid(m_physicsWorld))
-    return;
-
-  b3WorldDef worldDef = b3DefaultWorldDef();
-  worldDef.gravity = {0.0f, -9.81f, 0.0f};
-  m_physicsWorld = b3CreateWorld(&worldDef);
-
-  if (!b3World_IsValid(m_physicsWorld))
-    return;
-
-  for (const auto &entity : GetEntities()) {
-    const auto &physics = entity->TryGetComponent<PhysicsBodyComponent>();
-    if (!physics || entity->GetParent()) {
-      continue;
-    }
-    const auto &transform = entity->Transform();
-    const glm::vec3 position = transform.GetPosition();
-    const glm::quat rotation(transform.GetRotation());
-    const bool dynamic =
-        physics->type == PhysicsBodyComponent::PhsycisBodyType::Dynamic;
-
-    b3BodyDef bodyDef = b3DefaultBodyDef();
-    bodyDef.type = dynamic ? b3_dynamicBody : b3_staticBody;
-    bodyDef.position = {position.x, position.y, position.z};
-    bodyDef.rotation = {{rotation.x, rotation.y, rotation.z}, rotation.w};
-    const b3BodyId body = b3CreateBody(m_physicsWorld, &bodyDef);
-
-    const glm::vec3 half = physics->boxHalfExtents;
-    const b3BoxHull box = b3MakeBoxHull(half.x, half.y, half.z);
-    b3ShapeDef shapeDef = b3DefaultShapeDef();
-    shapeDef.density = physics->density;
-    shapeDef.baseMaterial.friction = physics->friction;
-    b3CreateHullShape(body, &shapeDef, &box.base);
-
-    if (dynamic) {
-      m_dynamicBodies.push_back({entity->GetID(), body});
-    }
-  }
-}
-void Scene::StopSimulation() {
-  if (b3World_IsValid(m_physicsWorld)) {
-    b3DestroyWorld(m_physicsWorld);
-  }
-  m_physicsWorld = b3_nullWorldId;
-  m_dynamicBodies.clear();
-  m_physicsAccumulator = 0.0f;
-}
-void Scene::Update(float dt) {
-  constexpr float physicsStep = 1.0f / 60.0f;
-
-  if (!b3World_IsValid(m_physicsWorld))
-    return;
-
-  m_physicsAccumulator += dt;
-
-  while (m_physicsAccumulator >= physicsStep) {
-    b3World_Step(m_physicsWorld, physicsStep, 4);
-    m_physicsAccumulator -= physicsStep;
-  }
-  for (auto &db : m_dynamicBodies) {
-    auto *entity = FindEntityById(db.entityId);
-    if (!entity)
-      continue;
-
-    auto pos = b3Body_GetPosition(db.bodyId);
-    auto rot = b3Body_GetRotation(db.bodyId);
-
-    const glm::quat orientation{rot.s, rot.v.x, rot.v.y, rot.v.z};
-
-    auto &transform = entity->Transform();
-    transform.SetPosition({pos.x, pos.y, pos.z});
-    transform.SetRotation(glm::eulerAngles(orientation));
-  }
-}
+void Scene::Update(float dt) { m_physics.Update(dt, *this); }
+void Scene::StartSimulation() { m_physics.Start(); }
+void Scene::StopSimulation() { m_physics.Stop(); }
 const std::vector<std::unique_ptr<Entity>> &Scene::GetEntities() const {
   return m_entities;
 }

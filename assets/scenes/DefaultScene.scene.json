@@ -1,18 +1,93 @@
 {
     "editorCamera": {
-        "pitch": -29.300079345703125,
+        "pitch": -10.587103843688965,
         "position": [
-            -1.9177517890930176,
-            6.909605979919434,
-            10.517006874084473
+            4.644708156585693,
+            0.22931860387325287,
+            8.476552963256836
         ],
-        "yaw": -82.6998291015625
+        "yaw": -114.50452423095703
     },
     "entities": [
         {
             "id": 0,
-            "model": "C:/Users/mansi/source/repos/OpenGl/OpenGl/assets/models/planet/planet.obj",
-            "name": "Entity",
+            "material": {
+                "alphamode": 0,
+                "floatParams": {
+                    "material.shininess": 32.0
+                },
+                "shader": "Default",
+                "textures": {
+                    "diffuse": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2.png",
+                    "emission": "",
+                    "reflection": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2_specular.png",
+                    "specular": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2_specular.png"
+                },
+                "vec3Params": {
+                    "material.ambient": [
+                        0.10000000149011612,
+                        0.10000000149011612,
+                        0.10000000149011612
+                    ],
+                    "material.diffuse": [
+                        0.5,
+                        0.5,
+                        0.5
+                    ],
+                    "material.specular": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            },
+            "mesh": "primitives::cube",
+            "name": "CubeEnt",
+            "parent": null,
+            "transform": {
+                "rotation": [
+                    -1.5707961320877075,
+                    -0.03893979266285896,
+                    -7.45623207620838e-09
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "translation": [
+                    0.7427012324333191,
+                    -0.7500691413879395,
+                    -0.06251786649227142
+                ]
+            }
+        },
+        {
+            "id": 1,
+            "light": {
+                "ambient": [
+                    0.20000000298023224,
+                    0.20000000298023224,
+                    0.20000000298023224
+                ],
+                "constant": 1.0,
+                "diffuse": [
+                    0.5,
+                    0.5,
+                    0.5
+                ],
+                "innerCutoff": 0.9762960076332092,
+                "linear": 0.09000000357627869,
+                "outerCutoff": 0.9537169337272644,
+                "quadratic": 0.03200000151991844,
+                "specular": [
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "type": 1
+            },
+            "name": "Light",
             "parent": null,
             "transform": {
                 "rotation": [
@@ -28,6 +103,59 @@
                 "translation": [
                     0.0,
                     0.0,
+                    0.0
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "material": {
+                "alphamode": 0,
+                "floatParams": {
+                    "material.shininess": 32.0
+                },
+                "shader": "Default",
+                "textures": {
+                    "diffuse": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2.png",
+                    "emission": "",
+                    "reflection": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2_specular.png",
+                    "specular": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2_specular.png"
+                },
+                "vec3Params": {
+                    "material.ambient": [
+                        0.10000000149011612,
+                        0.10000000149011612,
+                        0.10000000149011612
+                    ],
+                    "material.diffuse": [
+                        0.5,
+                        0.5,
+                        0.5
+                    ],
+                    "material.specular": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            },
+            "mesh": "primitives::cube",
+            "name": "Floor",
+            "parent": null,
+            "transform": {
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    3.0,
+                    0.5,
+                    3.0
+                ],
+                "translation": [
+                    0.0,
+                    -1.5,
                     0.0
                 ]
             }

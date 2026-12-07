@@ -10,6 +10,8 @@
 #include "panels/toolbar/toolbar.h"
 #include "panels/viewport/viewport_panel.h"
 #include <eng/asset/asset_manager.h>
+#include <eng/physics/physics_simulation.h>
+#include <memory>
 
 namespace eng {
 EditorLayer::EditorLayer(EngineContext &ctx, EditorContext &editorContext)
@@ -51,8 +53,11 @@ void EditorLayer::RegisterComponentEditors(
   transform.label = "Transform";
   transform.has = [](const Entity &) { return true; };
 
-  transform.draw = [drawers](Entity &entity, EditorContext &) mutable {
-    drawers.DrawTransform(entity.Transform());
+  transform.draw = [this, drawers](Entity &entity, EditorContext &ctx) mutable {
+    if (drawers.DrawTransform(entity.Transform())) {
+      m_transformEditEntityId = entity.GetID();
+      ctx.GetCurrentScene().GetPhysics().BeginTransformEdit(entity.GetID());
+    }
   };
   m_componentRegistry.Register(std::move(transform));
 
@@ -155,8 +160,17 @@ void EditorLayer::OnImGuiRender() {
 
   ImGui::End();
 
+  const auto previousEdit = m_transformEditEntityId;
+  m_transformEditEntityId.reset();
   for (auto &component : m_components) {
     component->Draw();
+  }
+
+  if (previousEdit && previousEdit != m_transformEditEntityId) {
+    auto &scene = m_editorContext.GetCurrentScene();
+    if (auto *entity = scene.FindEntityById(*previousEdit)) {
+      scene.GetPhysics().EndTransformEdit(*previousEdit, entity->Transform());
+    }
   }
 }
 } // namespace eng

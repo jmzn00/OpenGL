@@ -1,15 +1,14 @@
 #ifndef SCENE_H
 #define SCENE_H
-#include "box3d/id.h"
 #include <eng/camera/camera.h>
 #include <eng/core/engine_context.h>
 #include <eng/entity/components.h>
 #include <eng/entity/entity.h>
 #include <eng/graphics/framebuffer.h>
+#include <eng/physics/physics_simulation.h>
 #include <eng/renderer/render_queue.h>
 #include <eng/scene/scene_environment.h>
 
-#include <box3d/box3d.h>
 #include <memory>
 #include <string>
 #include <vector>
@@ -32,9 +31,10 @@ public:
   Scene(EngineContext &ctx, const std::string &name);
   Scene(const Scene &) = delete;
   Scene &operator=(const Scene &) = delete;
-  ~Scene();
 
   void Update(float dt);
+  void StartSimulation();
+  void StopSimulation();
   void Render(Camera &camera, Framebuffer &scene, Framebuffer &output);
   void Render(Framebuffer &scene, Framebuffer &output);
 
@@ -58,18 +58,10 @@ public:
 
   const std::vector<std::unique_ptr<Entity>> &GetEntities() const;
 
-  void StartSimulation();
-  void StopSimulation();
+  PhysicsSimulation &GetPhysics() { return m_physics; }
 
 private:
-  b3WorldId m_physicsWorld = b3_nullWorldId;
-  float m_physicsAccumulator = 0.0f;
-
-  struct DynamicBody {
-    std::uint32_t entityId;
-    b3BodyId bodyId;
-  };
-  std::vector<DynamicBody> m_dynamicBodies;
+  PhysicsSimulation m_physics{};
   Camera m_camera{};
 
   SceneEnvironment m_environment{};
