@@ -6,7 +6,7 @@ namespace eng {
 class Camera;
 class GraphicsAPI;
 struct DrawCommand;
-struct RenderLight;
+struct LightComponent;
 struct RenderQueue;
 class Framebuffer;
 class CubemapTexture;
@@ -32,9 +32,9 @@ struct RenderContext {
   CubemapTexture &skybox;
   int skyboxUnit;
 
-  std::vector<RenderLight> &pointLights;
-  std::vector<RenderLight> &directionalLights;
-  std::vector<RenderLight> &spotLights;
+  std::vector<LightComponent> &pointLights;
+  std::vector<LightComponent> &directionalLights;
+  std::vector<LightComponent> &spotLights;
 };
 class RenderPass {
 public:

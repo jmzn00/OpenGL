@@ -4,7 +4,8 @@
 #include <string>
 #include <vector>
 
-#include <eng/graphics/light/light.h>
+#include "eng/entity/components/light/light_component.h"
+
 #include <glm.hpp>
 #include <gtc/type_ptr.hpp>
 #include <vec3.hpp>
@@ -30,11 +31,10 @@ public:
   void SetInt(const std::string &name, int value) const;
   void SetFloat(const std::string &name, float value) const;
   void SetVec3(const std::string &name, glm::vec3 value) const;
-  void SetLight(const RenderLight &light) const;
 
-  void SetPointLights(const std::vector<RenderLight> &lights) const;
-  void SetDirectionalLights(const std::vector<RenderLight> &lights) const;
-  void SetSpotLights(const std::vector<RenderLight> &lights) const;
+  void SetPointLights(const std::vector<LightComponent> &lights) const;
+  void SetDirectionalLights(const std::vector<LightComponent> &lights) const;
+  void SetSpotLights(const std::vector<LightComponent> &lights) const;
 
   void SetKey(const std::string &key) { m_key = key; }
   const std::string &GetKey() const { return m_key; }

@@ -22,10 +22,6 @@ void DeadlockLayer::OnAttach() {
                                              "/models/planet/planet.obj"));
   m_entity->Transform().SetScale(glm::vec3(3.0));
 
-  auto &light = m_scene.CreateEntity("Light");
-  auto lc = light.AddComponent<LightComponent>();
-  lc.type = LightType::Direction;
-
   if (m_fd < 0) {
     std::perror("SOCKET");
     return;

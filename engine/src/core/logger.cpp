@@ -14,7 +14,7 @@ void Logger::AddSink(ILogSink &sink) {
   std::string message{"[Logger] Added sink: "};
   message += typeid(sink).name();
 
-  Info(message);
+  // Info(message);
 }
 void Logger::RemoveSink(ILogSink &sink) {
   m_sinks.erase(std::remove(m_sinks.begin(), m_sinks.end(), &sink),
@@ -23,7 +23,7 @@ void Logger::RemoveSink(ILogSink &sink) {
   std::string message{"[Logger] Removed sink: "};
   message += typeid(sink).name();
 
-  Info(message);
+  // Info(message);
 }
 void Logger::Write(const Message &message) {
   for (ILogSink *sink : m_sinks) {

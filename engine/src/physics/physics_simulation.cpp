@@ -3,7 +3,8 @@
 #include "box3d/collision.h"
 #include "box3d/id.h"
 #include "box3d/types.h"
-#include "eng/entity/components.h"
+#include "eng/profiler/profiler.h"
+#include "eng/time/stopwatch.h"
 #include <detail/type_vec.hpp>
 #include <gtc/quaternion.hpp>
 
@@ -44,6 +45,8 @@ void PhysicsSimulation::Stop() {
   m_physicsAccumulator = 0.0f;
 }
 void PhysicsSimulation::Update(float dt, Scene &scene) {
+
+  Stopwatch sw{};
   constexpr float physicsStep = 1.0f / 60.0f;
   constexpr float maxCatchUpTime = 4 * physicsStep;
 
@@ -77,6 +80,7 @@ void PhysicsSimulation::Update(float dt, Scene &scene) {
     transform.SetPosition({pos.x, pos.y, pos.z});
     transform.SetRotation(glm::eulerAngles(orientation));
   }
+  Profiler::Get().SetPhysicsMs(sw.ElapsedMs());
 }
 
 void PhysicsSimulation::SynchronizeBodies(Scene &scene) {
@@ -101,7 +105,7 @@ void PhysicsSimulation::SynchronizeBodies(Scene &scene) {
         ApplyBodyTransform(body.bodyId, entity->Transform());
       } else if (body.settings.type != physics->type) {
         const bool dynamic =
-            physics->type == PhysicsBodyComponent::PhsycisBodyType::Dynamic;
+            physics->type == PhysicsBodyComponent::PhsycisBodyType::DYNAMIC;
         b3Body_SetType(body.bodyId, dynamic ? b3_dynamicBody : b3_staticBody);
         body.settings.type = physics->type;
       }
@@ -140,7 +144,7 @@ void PhysicsSimulation::BeginTransformEdit(std::uint32_t entityId) {
   body.beingEdited = true;
 }
 void PhysicsSimulation::EndTransformEdit(std::uint32_t entityId,
-                                          const TransformComponent &transform) {
+                                         const TransformComponent &transform) {
   auto it = m_bodies.find(entityId);
   if (it == m_bodies.end() || !it->second.beingEdited) {
     return;
@@ -159,7 +163,7 @@ const b3BodyId PhysicsSimulation::CreateBody(Entity &entity,
   const glm::vec3 position = transform.GetPosition();
   const glm::quat rotation(transform.GetRotation());
   const bool dynamic =
-      component.type == PhysicsBodyComponent::PhsycisBodyType::Dynamic ? true
+      component.type == PhysicsBodyComponent::PhsycisBodyType::DYNAMIC ? true
                                                                        : false;
 
   b3BodyDef bodyDef = b3DefaultBodyDef();

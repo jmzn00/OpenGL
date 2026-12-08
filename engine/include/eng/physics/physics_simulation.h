@@ -2,7 +2,8 @@
 #define PHYSICS_SIMULATION
 
 #include "box3d/id.h"
-#include "eng/entity/components.h"
+#include "eng/entity/components/physics_body/physics_body_component.h"
+#include "eng/entity/components/transform/transform_component.h"
 #include <box3d/box3d.h>
 #include <eng/core/logger.h>
 
@@ -26,7 +27,7 @@ public:
 
   void BeginTransformEdit(std::uint32_t entityId);
   void EndTransformEdit(std::uint32_t entityId,
-                         const TransformComponent &transform);
+                        const TransformComponent &transform);
 
 private:
   struct RuntimeBody {

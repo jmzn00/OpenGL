@@ -1,16 +1,94 @@
 {
     "editorCamera": {
-        "pitch": -10.587103843688965,
+        "pitch": -14.534457206726074,
         "position": [
-            4.644708156585693,
-            0.22931860387325287,
-            8.476552963256836
+            -4.507103443145752,
+            5.400717735290527,
+            17.883930206298828
         ],
-        "yaw": -114.50452423095703
+        "yaw": -77.2937240600586
     },
     "entities": [
         {
-            "id": 0,
+            "id": 2,
+            "model": "/home/jmansikk/dev/OpenGL/assets/models/planet/planet.obj",
+            "name": "Entity",
+            "parent": null,
+            "transform": {
+                "rotation": [
+                    0.0,
+                    1.899999976158142,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.899999976158142,
+                    1.0
+                ],
+                "translation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ]
+            }
+        },
+        {
+            "id": 3,
+            "light": {
+                "ambient": [
+                    0.20000000298023224,
+                    0.20000000298023224,
+                    0.20000000298023224
+                ],
+                "constant": 1.0,
+                "diffuse": [
+                    0.5,
+                    0.5,
+                    0.5
+                ],
+                "direction": [
+                    -0.5324407815933228,
+                    0.8292273283004761,
+                    -0.16996723413467407
+                ],
+                "innerCutoff": 0.9762960076332092,
+                "linear": 0.09000000357627869,
+                "outerCutoff": 0.9537169337272644,
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "quadratic": 0.03200000151991844,
+                "specular": [
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "type": 2
+            },
+            "name": "Entity",
+            "parent": null,
+            "transform": {
+                "rotation": [
+                    0.0,
+                    1.399999976158142,
+                    -1.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "translation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ]
+            }
+        },
+        {
+            "id": 4,
             "material": {
                 "alphamode": 0,
                 "floatParams": {
@@ -46,53 +124,8 @@
             "parent": null,
             "transform": {
                 "rotation": [
-                    -1.5707961320877075,
-                    -0.03893979266285896,
-                    -7.45623207620838e-09
-                ],
-                "scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ],
-                "translation": [
-                    0.7427012324333191,
-                    -0.7500691413879395,
-                    -0.06251786649227142
-                ]
-            }
-        },
-        {
-            "id": 1,
-            "light": {
-                "ambient": [
-                    0.20000000298023224,
-                    0.20000000298023224,
-                    0.20000000298023224
-                ],
-                "constant": 1.0,
-                "diffuse": [
-                    0.5,
-                    0.5,
-                    0.5
-                ],
-                "innerCutoff": 0.9762960076332092,
-                "linear": 0.09000000357627869,
-                "outerCutoff": 0.9537169337272644,
-                "quadratic": 0.03200000151991844,
-                "specular": [
-                    1.0,
-                    1.0,
-                    1.0
-                ],
-                "type": 1
-            },
-            "name": "Light",
-            "parent": null,
-            "transform": {
-                "rotation": [
-                    0.0,
-                    0.0,
+                    0.8999999761581421,
+                    0.8999999761581421,
                     0.0
                 ],
                 "scale": [
@@ -101,62 +134,9 @@
                     1.0
                 ],
                 "translation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            }
-        },
-        {
-            "id": 2,
-            "material": {
-                "alphamode": 0,
-                "floatParams": {
-                    "material.shininess": 32.0
-                },
-                "shader": "Default",
-                "textures": {
-                    "diffuse": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2.png",
-                    "emission": "",
-                    "reflection": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2_specular.png",
-                    "specular": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2_specular.png"
-                },
-                "vec3Params": {
-                    "material.ambient": [
-                        0.10000000149011612,
-                        0.10000000149011612,
-                        0.10000000149011612
-                    ],
-                    "material.diffuse": [
-                        0.5,
-                        0.5,
-                        0.5
-                    ],
-                    "material.specular": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ]
-                }
-            },
-            "mesh": "primitives::cube",
-            "name": "Floor",
-            "parent": null,
-            "transform": {
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
                     3.0,
-                    0.5,
-                    3.0
-                ],
-                "translation": [
                     0.0,
-                    -1.5,
-                    0.0
+                    9.199999809265137
                 ]
             }
         }

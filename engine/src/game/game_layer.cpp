@@ -58,7 +58,7 @@ void GameLayer::OnAttach() {
 
   Entity &light = m_scene.CreateEntity("Light");
   LightComponent &lc = light.AddComponent<LightComponent>();
-  lc.type = LightType::Direction;
+  lc.type = LightType::DIRECTION;
 }
 void GameLayer::OnDetach() {}
 void GameLayer::Update(float dt) {

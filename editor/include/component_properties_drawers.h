@@ -14,10 +14,10 @@ public:
   void DrawPhysicsBody(PhysicsBodyComponent &physics) {
     using BodyType = PhysicsBodyComponent::PhsycisBodyType;
 
-    int type = physics.type == BodyType::Dynamic ? 1 : 0;
+    int type = physics.type == BodyType::DYNAMIC ? 1 : 0;
     const char *types[] = {"Static", "Dynamic"};
     if (ImGui::Combo("Body Type", &type, types, IM_ARRAYSIZE(types))) {
-      physics.type = type == 1 ? BodyType::Dynamic : BodyType::Static;
+      physics.type = type == 1 ? BodyType::DYNAMIC : BodyType::STATIC;
     }
 
     glm::vec3 size = physics.boxHalfExtents * 2.0f;
@@ -25,7 +25,7 @@ public:
                           ImGuiSliderFlags_AlwaysClamp)) {
       physics.boxHalfExtents = size * 0.5f;
     }
-    if (physics.type == BodyType::Dynamic) {
+    if (physics.type == BodyType::DYNAMIC) {
       ImGui::DragFloat("Density", &physics.density, 0.05f, 0.01f, 0.0f, "%.2f",
                        ImGuiSliderFlags_AlwaysClamp);
     }
@@ -75,7 +75,7 @@ public:
   }
   void DrawLight(LightComponent &light) {
     if (ImGui::BeginCombo("Type", Light::ToString(light.type))) {
-      for (int i = 0; i < static_cast<int>(LightType::Count); ++i) {
+      for (int i = 0; i < static_cast<int>(LightType::COUNT); ++i) {
         const auto type = static_cast<LightType>(i);
         const bool selected = light.type == type;
         if (ImGui::Selectable(Light::ToString(type), selected))
@@ -90,7 +90,7 @@ public:
     ImGui::ColorEdit3("Diffuse", &light.diffuse.x);
     ImGui::ColorEdit3("Specular", &light.specular.x);
 
-    if (light.type != LightType::Direction) {
+    if (light.type != LightType::DIRECTION) {
       ImGui::SeparatorText("Attenuation");
       ImGui::DragFloat("Constant", &light.constant, 0.01f, 0.001f, 100.0f,
                        "%.3f", ImGuiSliderFlags_AlwaysClamp);
@@ -100,7 +100,7 @@ public:
                        "%.3f", ImGuiSliderFlags_AlwaysClamp);
     }
 
-    if (light.type == LightType::Spot) {
+    if (light.type == LightType::SPOT) {
       float inner =
           glm::degrees(glm::acos(glm::clamp(light.innerCutoff, -1.0f, 1.0f)));
       float outer =

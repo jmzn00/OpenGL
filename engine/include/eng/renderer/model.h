@@ -36,8 +36,6 @@ public:
 
 private:
   void LoadModel(const std::string &path) {
-    auto now = std::chrono::high_resolution_clock::now();
-
     Assimp::Importer import;
     const aiScene *scene =
         import.ReadFile(path, aiProcess_Triangulate | aiProcess_FlipUVs);
@@ -57,11 +55,6 @@ private:
       m_bounds.center = (m_boundsMin + m_boundsMax) * 0.5f;
       m_bounds.extents = (m_boundsMax - m_boundsMin) * 0.5f;
     }
-
-    auto end = std::chrono::high_resolution_clock::now() - now;
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end);
-
-    Logger::Instance().Info("[Model] Loaded in ", duration);
   }
   void ProcessNode(aiNode *node, const aiScene *scene) {
     for (unsigned int i = 0; i < node->mNumMeshes; i++) {

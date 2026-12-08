@@ -9,6 +9,7 @@
 #include <unordered_set>
 
 #include <eng/entity/components.h>
+#include <eng/entity/components/light/light_component.h>
 #include <eng/math/frustum.h>
 #include <eng/time/stopwatch.h>
 namespace eng {
@@ -24,9 +25,9 @@ Scene::Scene(EngineContext &ctx, const std::string &name)
 
   m_environment.skybox = std::make_shared<CubemapTexture>(faces);
   if (!m_physics.Start()) {
-    m_engineContext.GetLogger().Error("SCENE::PHYSICS_FAILED_TO_START");
+    m_engineContext.GetLogger().Error("[SCENE] PHYSICS_FAILED_TO_START");
   } else {
-    m_engineContext.GetLogger().Info("SCENE::PHYSICS_STARTED");
+    m_engineContext.GetLogger().Info("[SCENE] PHYSICS_STARTED");
   }
 }
 Entity &Scene::CreateEntity(const std::string &name) {
@@ -39,8 +40,9 @@ Entity &Scene::CreateEntity() { return CreateEntity("Entity"); }
 void Scene::ReplaceEntities(std::vector<std::unique_ptr<Entity>> entities) {
   StopSimulation();
   m_entities = std::move(entities);
-  for (auto &entity : m_entities)
+  for (auto &entity : m_entities) {
     entity->m_scene = this;
+  }
   MarkRenderablesDirty();
 }
 void Scene::ClearEntities() {
@@ -139,7 +141,9 @@ void Scene::Render(Camera &camera, Framebuffer &scene, Framebuffer &output) {
   renderer.BeginScene(camera, m_environment);
 
   for (const auto &lr : m_lightRenderables) {
-    renderer.SubmitLight(*lr.entity, *lr.light);
+    lr.light->position = lr.entity->Transform().GetPosition();
+    lr.light->direction = lr.entity->Transform().GetForward();
+    renderer.SubmitLight(*lr.light);
   }
   for (const auto &mr : m_modelRenderables) {
     const Model *model = mr.model->GetModel();
