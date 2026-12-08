@@ -7,6 +7,7 @@
 #include "eng/entity/components/model/model_component_serialization.h"
 #include "eng/entity/entity.h"
 #include <nlohmann/json.hpp>
+#include <stdexcept>
 namespace eng {
 class ComponentSerialization final {
 public:
@@ -18,6 +19,9 @@ public:
       entityJson.update(EncodeMesh(*mesh));
     }
     if (const auto *model = entity.TryGetComponent<ModelComponent>()) {
+      if (model->GetModel() == nullptr) {
+        throw std::runtime_error("WRITE_COMPONENTS: MODEL NULL");
+      }
       entityJson["model"] = EncodeModel(*model);
     }
   }
