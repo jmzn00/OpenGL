@@ -6,13 +6,14 @@
 #include <nlohmann/json.hpp>
 namespace eng {
 class Scene;
+class Camera;
 
 class SceneSerializer {
 public:
   explicit SceneSerializer(Scene &scene);
 
-  bool Save(const std::filesystem::path &path) const;
-  bool Load(const std::filesystem::path &path);
+  bool Save(const std::filesystem::path &path, Camera &editorCamera) const;
+  bool Load(const std::filesystem::path &path, Camera &editorCamera);
 
 private:
   Scene &m_scene;

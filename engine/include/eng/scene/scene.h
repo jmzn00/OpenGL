@@ -1,11 +1,11 @@
 #ifndef SCENE_H
 #define SCENE_H
-#include <eng/camera/camera.h>
 #include <eng/core/engine_context.h>
 #include <eng/entity/components.h>
 #include <eng/entity/entity.h>
 #include <eng/graphics/framebuffer.h>
 #include <eng/physics/physics_simulation.h>
+#include <eng/renderer/render_camera.h>
 #include <eng/renderer/render_queue.h>
 #include <eng/scene/scene_environment.h>
 
@@ -35,8 +35,8 @@ public:
   void Update(float dt);
   void StartSimulation();
   void StopSimulation();
-  void Render(Camera &camera, Framebuffer &scene, Framebuffer &output);
-  void Render(Framebuffer &scene, Framebuffer &output);
+  void Render(const RenderCamera &camera, Framebuffer &scene,
+              Framebuffer &output);
 
   Entity &CreateEntity();
   Entity &CreateEntity(const std::string &name);
@@ -53,16 +53,23 @@ public:
   const std::string &GetName() const { return m_name; }
   void SetName(const std::string &name) { m_name = name; }
   void MarkRenderablesDirty() { m_renderablesDirty = true; }
-  Camera &GetCamera() { return m_camera; }
   void BuildRenderableLists();
 
   const std::vector<std::unique_ptr<Entity>> &GetEntities() const;
 
   PhysicsSimulation &GetPhysics() { return m_physics; }
 
+  const Entity *GetMainCamera() const {
+    for (const auto &entity : m_entities) {
+      if (entity->HasComponent<CameraComponent>()) {
+        return entity.get();
+      }
+    }
+    return nullptr;
+  }
+
 private:
   PhysicsSimulation m_physics{};
-  Camera m_camera{};
 
   SceneEnvironment m_environment{};
   std::vector<std::unique_ptr<Entity>> m_entities{};

@@ -63,7 +63,7 @@ public:
 
       ShaderProgram *shader = &batch.material->GetShaderProgram();
       if (shader != currentShader) {
-        shader->SetVec3("viewPos", context.camera.GetPosition());
+        shader->SetVec3("viewPos", context.camera.position);
         shader->SetFloat("time", static_cast<float>(-1));
         shader->SetInt("skybox", context.skyboxUnit);
 

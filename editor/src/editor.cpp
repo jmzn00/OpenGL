@@ -18,8 +18,11 @@ bool Editor::Init(EngineContext &ctx) {
 
   m_editorViewport.Create(ctx.GetWindow().GetWidth(),
                           ctx.GetWindow().GetHeight());
+  if (!m_gameViewport.Create(1, 1)) {
+    ctx.GetLogger().Error("[Editor] Failed to create the Game viewport");
+  }
   m_editorContext = std::make_unique<EditorContext>(
-      *m_commandExecutor, *m_currentScene, m_editorViewport);
+      *m_commandExecutor, *m_currentScene, m_editorViewport, m_gameViewport);
 
   PushOverlay(m_imguiLayer);
   //  PushLayer(new GameLayer(ctx, *m_currentScene));

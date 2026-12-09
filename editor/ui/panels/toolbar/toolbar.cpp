@@ -1,4 +1,5 @@
 #include "toolbar.h"
+#include "editor_context.h"
 #include <filesystem>
 #include <imgui.h>
 namespace {
@@ -11,9 +12,10 @@ std::filesystem::path SceneFilePath(const std::string &name) {
 } // namespace
 namespace eng {
 Toolbar::Toolbar(CommandExecutor &commandExecutor,
-                 SceneSerializer &sceneSerializer, Scene &scene)
+                 SceneSerializer &sceneSerializer, Scene &scene,
+                 EditorContext &editorContext)
     : m_commandExecutor{commandExecutor}, m_sceneSerialzier{sceneSerializer},
-      m_scene{scene} {}
+      m_scene{scene}, m_editorContext(editorContext) {}
 bool Toolbar::Init(EngineContext &engineContext) {
   m_logger = &engineContext.GetLogger();
 
@@ -62,7 +64,8 @@ void Toolbar::Draw() {
       if (ImGui::MenuItem("Open"))
         m_showOpenScenePopup = true;
       if (ImGui::MenuItem("Save"))
-        m_sceneSerialzier.Save(SceneFilePath(m_scene.GetName()));
+        m_sceneSerialzier.Save(SceneFilePath(m_scene.GetName()),
+                               m_editorContext.GetEditorCamera());
 
       ImGui::EndMenu();
     }
@@ -96,7 +99,8 @@ void Toolbar::DrawNewScenePopup() {
     if (!name.empty()) {
       m_scene.ClearEntities();
       m_scene.SetName(name);
-      m_sceneSerialzier.Save(SceneFilePath(name));
+      m_sceneSerialzier.Save(SceneFilePath(name),
+                             m_editorContext.GetEditorCamera());
 
       m_newSceneName[0] = '\0';
       ImGui::CloseCurrentPopup();
@@ -121,7 +125,8 @@ void Toolbar::DrawOpenScenePopup() {
     const std::string label = entry.path().stem().stem().string();
 
     if (ImGui::MenuItem(label.c_str())) {
-      if (m_sceneSerialzier.Load(entry.path())) {
+      if (m_sceneSerialzier.Load(entry.path(),
+                                 m_editorContext.GetEditorCamera())) {
         m_scene.SetName(label);
       }
     }

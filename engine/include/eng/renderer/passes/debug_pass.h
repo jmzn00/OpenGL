@@ -38,8 +38,8 @@ namespace eng
 		{
 			context.graphicsAPI.BindShaderProgram(m_shader.get());
 
-			m_shader->SetMat4("projection", context.camera.GetProjection());
-			m_shader->SetMat4("view", context.camera.GetView());
+			m_shader->SetMat4("projection", context.camera.projection);
+			m_shader->SetMat4("view", context.camera.view);
 
 			for (auto& cmd : context.renderQueue.commands)
 			{

@@ -1,7 +1,6 @@
 #ifndef RENDERER_H
 #define RENDERER_H
 
-#include <eng/camera/camera.h>
 #include <eng/debug/assert.h>
 #include <eng/entity/components.h>
 #include <eng/entity/entity.h>
@@ -25,6 +24,8 @@
 #include <eng/scene/scene_environment.h>
 #include <eng/time/stopwatch.h>
 
+#include <gtc/type_ptr.hpp>
+
 #include <memory>
 #include <utility>
 #include <vector>
@@ -32,7 +33,6 @@
 #include <eng/entity/components/light/light_component.h>
 
 namespace eng {
-
 class Renderer {
 public:
   Renderer(GraphicsAPI &gapi) : m_graphicsAPI{gapi} {
@@ -109,7 +109,7 @@ public:
       break;
     }
   }
-  void BeginScene(Camera &camera, const SceneEnvironment &environment) {
+  void BeginScene(const RenderCamera &camera, const SceneEnvironment &environment) {
     m_environment = &environment;
     m_camera = &camera;
 
@@ -153,9 +153,9 @@ public:
 
     glBindBuffer(GL_UNIFORM_BUFFER, m_cameraUbo);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::mat4),
-                    glm::value_ptr(m_camera->GetProjection()));
+                    glm::value_ptr(m_camera->projection));
     glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::mat4), sizeof(glm::mat4),
-                    glm::value_ptr(m_camera->GetView()));
+                    glm::value_ptr(m_camera->view));
 
     m_environment->skybox->Bind(skyboxUnit);
 
@@ -166,7 +166,7 @@ public:
   }
 
 private:
-  void BuildRenderQueue(Camera &camera) {
+  void BuildRenderQueue(const RenderCamera &camera) {
     // m_renderQueue.commands = m_commands;
 
     // std::sort(
@@ -175,10 +175,10 @@ private:
     //	[&](const DrawCommand& a, const DrawCommand& b)
     //	{
     //		const glm::vec4 aView =
-    //			camera.GetView() *
+    //			camera.view *
     //			a.worldTransform[3];
     //		const glm::vec4 bView =
-    //			camera.GetView() *
+    //			camera.view *
     //			b.worldTransform[3];
     //
     //		return aView.z < bView.z;
@@ -187,8 +187,8 @@ private:
     std::sort(m_renderQueue.transparent.begin(),
               m_renderQueue.transparent.end(),
               [&](const DrawCommand &a, const DrawCommand &b) {
-                const glm::vec4 aView = camera.GetView() * a.worldTransform[3];
-                const glm::vec4 bView = camera.GetView() * b.worldTransform[3];
+                const glm::vec4 aView = camera.view * a.worldTransform[3];
+                const glm::vec4 bView = camera.view * b.worldTransform[3];
 
                 return aView.z < bView.z;
               });
@@ -203,7 +203,7 @@ private:
   std::vector<LightComponent> m_spotLights;
 
   const SceneEnvironment *m_environment = nullptr;
-  Camera *m_camera = nullptr;
+  const RenderCamera *m_camera = nullptr;
 
   GraphicsAPI &m_graphicsAPI;
 

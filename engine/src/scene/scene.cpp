@@ -126,12 +126,10 @@ glm::mat4 Scene::GetWorldTransform(const Entity &entity) const {
 
   return local;
 }
-void Scene::Render(Framebuffer &scene, Framebuffer &output) {
-  Render(m_camera, scene, output);
-}
-void Scene::Render(Camera &camera, Framebuffer &scene, Framebuffer &output) {
+void Scene::Render(const RenderCamera &camera, Framebuffer &scene,
+                   Framebuffer &output) {
   Renderer &renderer = Renderer::Get();
-  const Frustum frustum(camera.GetProjection() * camera.GetView());
+  const Frustum frustum(camera.projection * camera.view);
 
   if (m_renderablesDirty) {
     BuildRenderableLists();

@@ -2,7 +2,10 @@
 
 #include "editor_context.h"
 #include "eng/entity/components.h"
+#include "eng/entity/components/camera/camera_component.h"
+#include "imgui_internal.h"
 #include "panels/console/console.h"
+#include "panels/game/game_panel.h"
 #include "panels/inspector/inspector.h"
 #include "panels/post_process/post_process_panel.h"
 #include "panels/profiler/profiler_panel.h"
@@ -34,10 +37,14 @@ void EditorLayer::OnAttach() {
   m_components.push_back(std::make_unique<PropertiesPanel>(
       currentScene, m_editorContext, m_componentRegistry));
   m_components.push_back(std::make_unique<Toolbar>(
-      commandExecutor, *m_sceneSerializer, currentScene));
+      commandExecutor, *m_sceneSerializer, currentScene, m_editorContext));
   m_components.push_back(std::make_unique<ProfilerPanel>());
   m_components.push_back(std::make_unique<ViewportPanel>(
       currentScene, m_editorContext.GetSceneViewport()));
+
+  m_components.push_back(std::make_unique<GamePanel>(
+      currentScene, m_editorContext.GetGameViewport()));
+
   m_components.push_back(std::make_unique<PostProcessPanel>(commandExecutor));
 
   for (auto &component : m_components) {
@@ -78,6 +85,12 @@ void EditorLayer::RegisterComponentEditors(
       [](Entity &entity) { entity.AddComponent<PhysicsBodyComponent>(); },
       [drawers](PhysicsBodyComponent &component, EditorContext &) mutable {
         drawers.DrawPhysicsBody(component);
+      });
+  m_componentRegistry.Register<CameraComponent>(
+      "engine.camera", "Camera",
+      [](Entity &entity) { entity.AddComponent<CameraComponent>(); },
+      [drawers](CameraComponent &component, EditorContext &) mutable {
+        drawers.DrawCamera(component);
       });
 }
 void EditorLayer::OnDetach() {
@@ -121,6 +134,7 @@ void EditorLayer::BuildDefaultDockLayout(ImGuiID dockspaceId,
   ImGui::DockBuilderDockWindow("Profiler", rightBottomNode);
   ImGui::DockBuilderDockWindow("Console", bottomNode);
   ImGui::DockBuilderDockWindow("Viewport", mainNode);
+  ImGui::DockBuilderDockWindow("Game", bottomNode);
   ImGui::DockBuilderDockWindow("PostProcess", rightTopNode);
 
   ImGui::DockBuilderFinish(dockspaceId);

@@ -1,9 +1,10 @@
 #ifndef RENDER_PASS_H
 #define RENDER_PASS_H
+#include <eng/renderer/render_camera.h>
+
 #include <cstdint>
 #include <vector>
 namespace eng {
-class Camera;
 class GraphicsAPI;
 struct DrawCommand;
 struct LightComponent;
@@ -23,7 +24,7 @@ enum class RenderStage : std::uint8_t {
 
 struct RenderContext {
   GraphicsAPI &graphicsAPI;
-  Camera &camera;
+  const RenderCamera &camera;
 
   RenderQueue &renderQueue;
 

@@ -1,4 +1,9 @@
+#include <eng/asset/asset_manager.h>
+#include <eng/camera/camera.h>
 #include <eng/core/logger.h>
+#include <eng/entity/components.h>
+#include <eng/graphics/material/material.h>
+#include <eng/renderer/model.h>
 #include <eng/scene/scene.h>
 #include <eng/scene/scene_serializer.h>
 
@@ -25,7 +30,8 @@ void ReadTransformVec3(const nlohmann::json &transform, const char *name,
 namespace eng {
 SceneSerializer::SceneSerializer(Scene &scene) : m_scene{scene} {}
 
-bool SceneSerializer::Save(const std::filesystem::path &path) const {
+bool SceneSerializer::Save(const std::filesystem::path &path,
+                           Camera &editorCamera) const {
   using nlohmann::json;
   std::error_code filesystemError;
   if (!path.parent_path().empty())
@@ -37,7 +43,6 @@ bool SceneSerializer::Save(const std::filesystem::path &path) const {
   root["version"] = 2;
   root["sceneName"] = m_scene.GetName();
 
-  Camera &editorCamera = m_scene.GetCamera();
   glm::vec3 camPos = editorCamera.GetPosition();
 
   root["editorCamera"] = {{"position", {camPos.x, camPos.y, camPos.z}},
@@ -65,6 +70,12 @@ bool SceneSerializer::Save(const std::filesystem::path &path) const {
         {"scale", {scale.x, scale.y, scale.z}}};
 
     m_componentSerialization.WriteComponents(entity, entityJson);
+    /*
+        } else if (entity.HasComponent<ModelComponent>()) {
+      ModelComponent &model = entity.GetComponent<ModelComponent>();
+      entityJson["model"] = model.GetModel()->GetKey();
+    }
+    */
     root["entities"].push_back(entityJson);
   }
 
@@ -75,9 +86,16 @@ bool SceneSerializer::Save(const std::filesystem::path &path) const {
   file << root.dump(4);
   return file.good();
 }
-bool SceneSerializer::Load(const std::filesystem::path &path) {
+bool SceneSerializer::Load(const std::filesystem::path &path,
+                           Camera &editorCamera) {
   using nlohmann::json;
   Logger &log = Logger::Instance();
+  ShaderLibrary &shaders = AssetManager::Get().Shaders();
+  TextureLibrary &textureLibrary = AssetManager::Get().Textures();
+  MeshLibrary &meshes = AssetManager::Get().Meshes();
+  MaterialLibrary &materials = AssetManager::Get().Materials();
+  ModelLibrary &models = AssetManager::Get().Models();
+
   try {
     std::ifstream file(path);
     if (!file) {
@@ -100,7 +118,7 @@ bool SceneSerializer::Load(const std::filesystem::path &path) {
       const float pitch = data.at("pitch").get<float>();
       const float yaw = data.at("yaw").get<float>();
 
-      Camera &camera = m_scene.GetCamera();
+      Camera &camera = editorCamera;
       camera.Pitch = pitch;
       camera.Yaw = yaw;
       camera.MoveTo(position);
@@ -147,6 +165,14 @@ bool SceneSerializer::Load(const std::filesystem::path &path) {
       transform.SetScale(scale);
 
       m_componentSerialization.ReadComponents(*entity, entityJson);
+      /*
+         else if (entityJson.contains("model")) {
+          const std::string assetPath =
+        entityJson.at("model").get<std::string>();
+          entity->AddComponent<ModelComponent>().SetModel(
+              models.LoadModel(assetPath));
+        }
+      */
       loadedEntities.push_back(std::move(entity));
     }
 

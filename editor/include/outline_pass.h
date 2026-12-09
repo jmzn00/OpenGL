@@ -3,7 +3,7 @@
 
 #include <eng/renderer/render_pass.h>
 #include <eng/profiler/profiler.h>
-#include <eng/camera/camera.h>
+#include <eng/renderer/render_queue.h>
 #include <eng/graphics/shader_program.h>
 #include <eng/graphics/graphics_api.h>
 #include <eng/renderer/draw_command.h>
@@ -45,33 +45,38 @@ namespace eng
 			GraphicsAPI::SetStencilMask(0x00);
 			GraphicsAPI::DisableTest(GL_DEPTH_TEST);
 
-			for (auto& cmd : context.commands)
+			for (const auto* commands : {&context.renderQueue.opaque,
+			                             &context.renderQueue.masked,
+			                             &context.renderQueue.transparent})
 			{
-				if (cmd.entity->GetID() != selectedId)
-					continue;
+				for (const auto& cmd : *commands)
+				{
+					if (cmd.entity->GetID() != selectedId)
+						continue;
 
-				ShaderProgram* shader = m_outlineShader.get();				
-				context.graphicsAPI.BindShaderProgram(shader);
+					ShaderProgram* shader = m_outlineShader.get();
+					context.graphicsAPI.BindShaderProgram(shader);
 
-				shader->SetVec3("outlineColor", glm::vec3(1.0f, 0.0f, 0.0f));
+					shader->SetVec3("outlineColor", glm::vec3(1.0f, 0.0f, 0.0f));
 
-				auto model = cmd.transform->GetTransform();
-				model = glm::scale(model, glm::vec3(1.1));
-				shader->SetMat4(
-					"view",
-					context.camera.GetView());
+					auto model = cmd.worldTransform;
+					model = glm::scale(model, glm::vec3(1.1));
+					shader->SetMat4(
+						"view",
+						context.camera.view);
 
-				shader->SetMat4(
-					"projection",
-					context.camera.GetProjection());
+					shader->SetMat4(
+						"projection",
+						context.camera.projection);
 
-				shader->SetMat4("model", model);
+					shader->SetMat4("model", model);
 
-				cmd.mesh->Bind();
-				cmd.mesh->Draw();
+					cmd.mesh->Bind();
+					cmd.mesh->Draw();
 
-				Profiler::Get().IncrementDrawCalls();
-				Profiler::Get().AddTriangles(cmd.mesh->GetVertexCount());
+					Profiler::Get().IncrementDrawCalls();
+					Profiler::Get().AddTriangles(cmd.mesh->GetVertexCount());
+				}
 			}
 			// restore the stencil mask
 			// if the mask is 0x00 then the stencil buffer will not be cleared

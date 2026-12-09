@@ -1,7 +1,7 @@
 #ifndef COMPONENT_SERIALIZATION_H
 #define COMPONENT_SERIALIZATION_H
 
-#include "eng/entity/components.h"
+#include "eng/entity/components/camera/camera_component_serialization.h"
 #include "eng/entity/components/light/light_component_serialization.h"
 #include "eng/entity/components/mesh/mesh_component_serialization.h"
 #include "eng/entity/components/model/model_component_serialization.h"
@@ -12,6 +12,9 @@ namespace eng {
 class ComponentSerialization final {
 public:
   void WriteComponents(const Entity &entity, nlohmann::json &entityJson) const {
+    if (const auto *camera = entity.TryGetComponent<CameraComponent>()) {
+      entityJson["camera"] = EncodeCamera(*camera);
+    }
     if (const auto *light = entity.TryGetComponent<LightComponent>()) {
       entityJson["light"] = EncodeLight(*light);
     }
@@ -35,6 +38,12 @@ public:
     }
     if (entityJson.contains("model")) {
       entity.AddComponent<ModelComponent>(DecodeModel(entityJson));
+    }
+    if (const auto camera = entityJson.find("camera");
+        camera != entityJson.end()) {
+      const auto decoded = DecodeCamera(*camera);
+      entity.AddComponent<CameraComponent>(decoded.GetFov(), decoded.GetNear(),
+                                           decoded.GetFar());
     }
   }
 

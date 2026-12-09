@@ -46,7 +46,7 @@ namespace eng
 				{
 					shader->SetVec3(
 						"viewPos",
-						context.camera.GetPosition());
+						context.camera.position);
 					
 					RenderLights(*shader, context);
 					currentShader = shader;

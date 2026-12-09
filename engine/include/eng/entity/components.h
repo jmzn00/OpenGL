@@ -2,6 +2,7 @@
 #define COMPONENTS_H
 
 #include "eng/entity/components/bounds/bounds_component.h"
+#include "eng/entity/components/camera/camera_component.h"
 #include "eng/entity/components/light/light_component.h"
 #include "eng/entity/components/mesh/mesh_component.h"
 #include "eng/entity/components/model/model_component.h"

@@ -1,28 +1,28 @@
 {
     "editorCamera": {
-        "pitch": -14.534457206726074,
+        "pitch": -29.275409698486328,
         "position": [
-            -4.507103443145752,
-            5.400717735290527,
-            17.883930206298828
+            13.783381462097168,
+            11.1996431350708,
+            7.739523887634277
         ],
-        "yaw": -77.2937240600586
+        "yaw": -150.85946655273438
     },
     "entities": [
         {
-            "id": 2,
+            "id": 0,
             "model": "/home/jmansikk/dev/OpenGL/assets/models/planet/planet.obj",
-            "name": "Entity",
+            "name": "Planet",
             "parent": null,
             "transform": {
                 "rotation": [
                     0.0,
-                    1.899999976158142,
+                    0.0,
                     0.0
                 ],
                 "scale": [
                     1.0,
-                    1.899999976158142,
+                    1.0,
                     1.0
                 ],
                 "translation": [
@@ -33,7 +33,34 @@
             }
         },
         {
-            "id": 3,
+            "camera": {
+                "far": 100.0,
+                "fov": 45.0,
+                "near": 0.10000000149011612
+            },
+            "id": 1,
+            "name": "MainCamera",
+            "parent": null,
+            "transform": {
+                "rotation": [
+                    0.0,
+                    6.099999904632568,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "translation": [
+                    -4.5,
+                    0.0,
+                    11.300000190734863
+                ]
+            }
+        },
+        {
+            "id": 2,
             "light": {
                 "ambient": [
                     0.20000000298023224,
@@ -47,9 +74,9 @@
                     0.5
                 ],
                 "direction": [
-                    -0.5324407815933228,
-                    0.8292273283004761,
-                    -0.16996723413467407
+                    0.0,
+                    0.0,
+                    -1.0
                 ],
                 "innerCutoff": 0.9762960076332092,
                 "linear": 0.09000000357627869,
@@ -67,13 +94,13 @@
                 ],
                 "type": 2
             },
-            "name": "Entity",
+            "name": "Light",
             "parent": null,
             "transform": {
                 "rotation": [
                     0.0,
-                    1.399999976158142,
-                    -1.0
+                    0.0,
+                    0.0
                 ],
                 "scale": [
                     1.0,
@@ -84,59 +111,6 @@
                     0.0,
                     0.0,
                     0.0
-                ]
-            }
-        },
-        {
-            "id": 4,
-            "material": {
-                "alphamode": 0,
-                "floatParams": {
-                    "material.shininess": 32.0
-                },
-                "shader": "Default",
-                "textures": {
-                    "diffuse": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2.png",
-                    "emission": "",
-                    "reflection": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2_specular.png",
-                    "specular": "/home/jmansikk/dev/OpenGL/assets/textures/container2/container2_specular.png"
-                },
-                "vec3Params": {
-                    "material.ambient": [
-                        0.10000000149011612,
-                        0.10000000149011612,
-                        0.10000000149011612
-                    ],
-                    "material.diffuse": [
-                        0.5,
-                        0.5,
-                        0.5
-                    ],
-                    "material.specular": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ]
-                }
-            },
-            "mesh": "primitives::cube",
-            "name": "CubeEnt",
-            "parent": null,
-            "transform": {
-                "rotation": [
-                    0.8999999761581421,
-                    0.8999999761581421,
-                    0.0
-                ],
-                "scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ],
-                "translation": [
-                    3.0,
-                    0.0,
-                    9.199999809265137
                 ]
             }
         }

@@ -1,7 +1,6 @@
 #ifndef RENDER_QUEUE_H
 #define RENDER_QUEUE_H
 
-#include <eng/camera/camera.h>
 #include <eng/graphics/graphics_api.h>
 #include <eng/graphics/material/material.h>
 #include <eng/renderer/draw_command.h>

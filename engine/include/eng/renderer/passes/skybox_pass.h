@@ -40,10 +40,10 @@ namespace eng
 			glDepthFunc(GL_LEQUAL);
 
 			context.graphicsAPI.BindShaderProgram(m_shader.get());
-			glm::mat4 view = glm::mat4(glm::mat3(context.camera.GetView()));
+			glm::mat4 view = glm::mat4(glm::mat3(context.camera.view));
 
 			m_shader->SetMat4("view", view);
-			m_shader->SetMat4("projection", context.camera.GetProjection());
+			m_shader->SetMat4("projection", context.camera.projection);
 
 			m_shader->SetInt("skybox", context.skyboxUnit);			
 

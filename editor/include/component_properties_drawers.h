@@ -2,6 +2,7 @@
 #define COMPONENT_PROPERTIES_DRAWERS_H
 
 #include "editor_context.h"
+#include "eng/entity/components/camera/camera_component.h"
 #include <eng/asset/asset_manager.h>
 #include <eng/entity/components.h>
 #include <imgui.h>
@@ -32,6 +33,21 @@ public:
 
     ImGui::DragFloat("Friction", &physics.friction, 0.01f, 0.0f, 1.0f, "%.2f",
                      ImGuiSliderFlags_AlwaysClamp);
+  }
+  void DrawCamera(CameraComponent &camera) {
+    float fov = camera.GetFov();
+    float near = camera.GetNear();
+    float far = camera.GetFar();
+
+    if (ImGui::DragFloat("Fov", &fov)) {
+      camera.SetFov(fov);
+    }
+    if (ImGui::DragFloat("Near", &near)) {
+      camera.SetNear(near);
+    }
+    if (ImGui::DragFloat("Far", &far)) {
+      camera.SetFar(far);
+    }
   }
   // returns if the position control is active
   bool DrawTransform(TransformComponent &transform) {

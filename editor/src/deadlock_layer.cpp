@@ -9,8 +9,9 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include "eng/entity/components/model/model_component.h"
+#include "eng/entity/components/serialization_util.h"
 #include <eng/asset/asset_manager.h>
-#include <eng/entity/components.h>
 
 namespace eng {
 DeadlockLayer::DeadlockLayer(Scene &scene) : m_scene{scene} {}
@@ -57,15 +58,11 @@ void DeadlockLayer::Update(float) {
   try {
     const auto json = nlohmann::json::parse(m_packet, m_packet + size);
 
-    float x = json.at("x").get<float>();
-    float y = json.at("z").get<float>();
-    float z = json.at("y").get<float>();
-
     float rx = json.at("rx").get<float>();
     float ry = json.at("ry").get<float>();
     float rz = json.at("rz").get<float>();
 
-    glm::vec3 position{x, y, z};
+    glm::vec3 position{util::ReadVec3(json)};
     glm::vec3 rotation{rx, ry, rz};
 
     m_entity->Transform().SetPosition(position * 0.1f);
